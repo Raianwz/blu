@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname, 'vice-city.js'), 'utf8');
 
 function setup({ pattern = 0, savedTheme = 'off', touch = false, reducedMotion = false,
-  randomValue = null, search = '',
+  randomValue = null, search = '', hostname = 'blu.rwz.app',
   blockAudio = false,
   initialTime = Date.parse('2026-11-22T12:00:00-03:00') } = {}) {
   const classes = new Set();
@@ -102,7 +102,7 @@ function setup({ pattern = 0, savedTheme = 'off', touch = false, reducedMotion =
     set src(value) { this.url = value; this.onload(); }
   }
   const window = {
-    location: { search },
+    location: { search, hostname },
     matchMedia(query) {
       return { matches: query === '(any-pointer: coarse)' ? touch : reducedMotion };
     },
@@ -349,8 +349,8 @@ test('salva a escolha e restaura o tema sem repetir intro ou áudio', () => {
   assert.equal(state.audios.length, 0);
 });
 
-test('encerramento às 17h de Brasília desliga o tema e a preferência salva', () => {
-  const end = Date.parse('2026-11-28T17:00:00-03:00');
+test('encerramento às 12h de Brasília desliga o tema e a preferência salva', () => {
+  const end = Date.parse('2026-11-30T12:00:00-03:00');
   const state = setup({ savedTheme: 'on', initialTime: end - 1000 });
   assert.equal(state.classes.has('vice-city-theme'), true);
   state.advanceTime(1000);
@@ -387,8 +387,14 @@ test('encerramento às 17h de Brasília desliga o tema e a preferência salva', 
   assert.equal(state.body.children.length, 0);
 });
 
+test('prévia local de Natal simula o fim sem alterar a preferência salva', () => {
+  const state = setup({ savedTheme: 'on', hostname: 'localhost', search: '?christmas-preview=1' });
+  assert.equal(state.classes.has('vice-city-theme'), false);
+  assert.equal(state.settings.get('vice-city'), 'on');
+});
+
 test('pesquisa por teclado também inicia a saída pendente com áudio', () => {
-  const end = Date.parse('2026-11-28T17:00:00-03:00');
+  const end = Date.parse('2026-11-30T12:00:00-03:00');
   const state = setup({ savedTheme: 'on', initialTime: end - 1000 });
   state.advanceTime(1000);
   state.runTimer(1000);
@@ -473,7 +479,7 @@ test('prévia oferece clique para iniciar a música quando o autoplay é bloquea
 });
 
 test('tema ativo se encerra ao voltar de uma aba suspensa após o prazo', () => {
-  const end = Date.parse('2026-11-28T17:00:00-03:00');
+  const end = Date.parse('2026-11-30T12:00:00-03:00');
   const state = setup({ savedTheme: 'on', initialTime: end - 1000 });
   state.advanceTime(1000);
   state.dispatch('visibilitychange');
@@ -482,7 +488,7 @@ test('tema ativo se encerra ao voltar de uma aba suspensa após o prazo', () => 
 });
 
 test('não restaura nem permite ativar o tema após o encerramento', () => {
-  const end = Date.parse('2026-11-28T17:00:00-03:00');
+  const end = Date.parse('2026-11-30T12:00:00-03:00');
   const state = setup({ savedTheme: 'on', initialTime: end });
   assert.equal(state.settings.get('vice-city'), 'off');
   assert.equal(state.classes.has('vice-city-theme'), false);
@@ -497,7 +503,7 @@ test('não restaura nem permite ativar o tema após o encerramento', () => {
 });
 
 test('encerramento durante a intro cancela a ativação agendada', () => {
-  const end = Date.parse('2026-11-28T17:00:00-03:00');
+  const end = Date.parse('2026-11-30T12:00:00-03:00');
   const state = setup({ initialTime: end - 100 });
   for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
     'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) {

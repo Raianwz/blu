@@ -16,15 +16,14 @@ prioridade se as duas classes estiverem presentes. `vice-city/icons/blu-vice-cit
 `vice-city/sounds/ViceCity.ogg` quando o navegador permite áudio; pulá-la
 fecha a tela imediatamente e reduz o som por 250 ms.
 Ao desativar o tema, o logo original aparece sobre o azul do Blû por 2 segundos.
-O What's New oferece um atalho para pesquisar `#BlûViceCity19`. Essa busca
-mostra dez espaços com parte da sequência; cada tecla correta revela e acende
+A busca `#BlûViceCity19` mostra dez espaços com parte da sequência; cada tecla correta revela e acende
 um espaço. Um erro
 aparece em vermelho e reinicia a pista após 2 segundos.
 Em telas de toque, os dez símbolos já aparecem e devem ser tocados na ordem.
 Ao completar a sequência, a busca é limpa na ativação e na desativação do tema.
 O estado do tema fica em `blu:settings["vice-city"]` (`on` ou `off`) e é
 restaurado após recarregar a página, sem repetir a intro.
-De 16/11 até 28/11/2026 às 16h de Brasília, o rádio experimental aparece
+De 16/11 até 30/11/2026 às 11h de Brasília, o rádio experimental aparece
 somente se o tema estiver ativo e a primeira faixa em `rd.blu.rwz.app/vice-city/`
 estiver acessível. Um clique inicia a playlist em ordem aleatória e 15% de
 volume; o painel oferece anterior, reproduzir/pausar, próxima e volume.
@@ -40,7 +39,7 @@ Para exibir as tags ID3, o bucket `radioblu` precisa de uma política CORS para
 `GET` com `Range` liberado nas origens `https://blu.rwz.app`,
 `http://localhost:5500` e `http://127.0.0.1:5500`. Sem essa política o som
 continua funcionando, mas o navegador mostra o nome do arquivo.
-O tema Vice City se encerra automaticamente em 28/11/2026 às 17h de Brasília:
+O tema Vice City se encerra automaticamente em 30/11/2026 às 12h de Brasília:
 a preferência salva é desligada e novas ativações são bloqueadas. Para quem
 estiver com o tema aberto nesse horário, a saída começa no próximo clique ou
 tecla, permitindo que o navegador reproduza a música. O logo de néon se apaga em
@@ -56,7 +55,7 @@ mesmo com o tema desligado e, se ele
 estiver ativo, também desliga sua preferência salva.
 Para testar o mesmo gatilho do encerramento real sem o botão de prévia, use
 `/?vice-end=demo`: a primeira interação com a interface inicia a saída e o som.
-Após o encerramento, a rádio e a pista deixam o What's New; buscar
+Após o encerramento, buscar
 `#BlûViceCity19` mostra apenas “Nenhum resultado… procure em Leonida.” até
 30/11/2026 às 23h59, horário de Brasília. A partir de 01/12, a busca volta à
 resposta comum. Os dois parâmetros de prévia seguem o mesmo limite para essa
@@ -65,6 +64,18 @@ O cursor temático aparece ao fim da intro ou quando ela é pulada. Após cinco
 minutos sem interação com o Blû, o logo VI substitui a seta até o próximo clique.
 Ele pode reaparecer após dois minutos de inatividade. Sair do tema remove o
 cursor; recarregar a página reinicia o prazo da primeira aparição.
+
+O tema de Natal fica disponível em 30/11/2026 às 13h de Brasília. Ele é ativado
+manualmente em Configurações ou pelo aviso no What's New; a escolha é salva em
+`blu:settings["christmas"]`. O visual usa azul, verde e dourado. A neve discreta
+começa após cinco minutos sem interação na primeira vez e, nas seguintes, após
+dois minutos. Depois de uma interação, ela para 30 segundos após a última
+atividade. A neve não aparece em abas ocultas nem com movimento reduzido.
+Para testar antes da data, abra
+`/?christmas-preview=1` em localhost: a página simula o Vice City encerrado sem
+alterar sua preferência salva e libera o botão de Natal apenas nessa prévia local.
+O What's New apresenta apenas Busca avançada e Tema de Natal; antes das 13h, o
+aviso de Natal informa o horário de abertura, e depois oferece o atalho para ativar.
 
 Ao adicionar outro evento, carregue os arquivos necessários no `index.html` e
 no `js/loader.js`. Se ele precisar funcionar no PWA sem rede, inclua seus

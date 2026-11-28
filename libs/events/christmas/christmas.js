@@ -1,0 +1,108 @@
+// Seasonal colors begin on November 30; local preview simulates the handoff.
+(() => {
+  const START = Date.parse('2026-11-30T13:00:00-03:00');
+  const PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+    new URLSearchParams(window.location.search).get('christmas-preview') === '1';
+  const FIRST_SNOW_DELAY = 5 * 60 * 1000;
+  const NEXT_SNOW_DELAY = 2 * 60 * 1000;
+  const SNOW_STOP_DELAY = 30 * 1000;
+  let startTimer = null;
+  let snowTimer = null;
+  let snowStopTimer = null;
+  let snowReady = false;
+  let snowShownOnce = false;
+  let snowing = false;
+
+  function canSnow() {
+    return document.body.classList.contains('christmas-theme') &&
+      document.visibilityState !== 'hidden' &&
+      !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  }
+
+  function hideSnow() {
+    snowing = false;
+    document.body.classList.toggle('christmas-snowing', false);
+  }
+
+  function clearSnowTimers() {
+    clearTimeout(snowTimer);
+    clearTimeout(snowStopTimer);
+    snowTimer = snowStopTimer = null;
+  }
+
+  function scheduleSnow(delay) {
+    clearTimeout(snowTimer);
+    snowTimer = setTimeout(() => {
+      snowTimer = null;
+      if (!canSnow()) return;
+      snowShownOnce = true;
+      snowing = true;
+      document.body.classList.toggle('christmas-snowing', true);
+    }, delay);
+  }
+
+  function syncSnow() {
+    if (!canSnow()) {
+      clearSnowTimers();
+      hideSnow();
+      snowReady = false;
+      if (!document.body.classList.contains('christmas-theme')) snowShownOnce = false;
+      return;
+    }
+    if (snowReady) return;
+    snowReady = true;
+    scheduleSnow(snowShownOnce ? NEXT_SNOW_DELAY : FIRST_SNOW_DELAY);
+  }
+
+  function onInteraction() {
+    if (!canSnow()) return;
+    if (snowing) {
+      clearTimeout(snowStopTimer);
+      snowStopTimer = setTimeout(() => {
+        snowStopTimer = null;
+        hideSnow();
+      }, SNOW_STOP_DELAY);
+    }
+    scheduleSnow(snowShownOnce ? NEXT_SNOW_DELAY : FIRST_SNOW_DELAY);
+  }
+
+  function syncChristmasTheme() {
+    clearTimeout(startTimer);
+    const now = Date.now();
+    const available = PREVIEW || now >= START;
+    const button = document.getElementById('christmasThemeBtn');
+    if (button) {
+      button.hidden = !available;
+      button.setAttribute('aria-pressed', String(available && getSetting('christmas', 'off') === 'on'));
+      button.querySelector('.menu-btn-label').textContent =
+        `Tema de Natal: ${available && getSetting('christmas', 'off') === 'on' ? 'ON' : 'OFF'}`;
+    }
+    document.body.classList.toggle('christmas-theme', available && getSetting('christmas', 'off') === 'on');
+    syncSnow();
+    window.updateWhatsNewButtonUI?.();
+    if (!PREVIEW && now < START) startTimer = setTimeout(syncChristmasTheme, START - now);
+  }
+
+  function toggleChristmasTheme() {
+    if (!PREVIEW && Date.now() < START) return;
+    setSetting('christmas', getSetting('christmas', 'off') === 'on' ? 'off' : 'on');
+    syncChristmasTheme();
+  }
+
+  function initChristmasTheme() {
+    window.addEventListener('pageshow', syncChristmasTheme);
+    window.addEventListener('storage', event => {
+      if (event.key === 'blu:settings' || event.key === null) syncChristmasTheme();
+    });
+    document.addEventListener('visibilitychange', syncChristmasTheme);
+    document.addEventListener('blu:preferences-reset', syncChristmasTheme);
+    ['pointermove', 'pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(name => {
+      document.addEventListener(name, onInteraction, { passive: true });
+    });
+    window.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change', syncSnow);
+    syncChristmasTheme();
+  }
+
+  window.initChristmasTheme = initChristmasTheme;
+  window.toggleChristmasTheme = toggleChristmasTheme;
+})();

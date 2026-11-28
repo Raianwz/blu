@@ -20,12 +20,13 @@ const desktopSearchGuidanceMedia = window.matchMedia('(hover: hover) and (pointe
 const reducedMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
 const SEARCH_HISTORY_STORAGE_KEY = 'blu:searchHistory';
 const SEARCH_HISTORY_LIMIT = 6;
-const SEARCH_VICE_CITY_END = Date.parse('2026-11-28T17:00:00-03:00');
+const SEARCH_VICE_CITY_END = Date.parse('2026-11-30T12:00:00-03:00');
 const SEARCH_VICE_CITY_FAREWELL_END = Date.parse('2026-12-01T00:00:00-03:00');
 const SEARCH_VICE_CITY_QUERY = '#bluvicecity19';
 const SEARCH_VICE_CITY_END_PREVIEW = ['true', 'demo'].includes(
   new URLSearchParams(window.location.search).get('vice-end')
-);
+) || (['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+  new URLSearchParams(window.location.search).get('christmas-preview') === '1');
 const SEARCH_TYPE_LABELS = {
   all: 'Tudo',
   name: 'Nome',

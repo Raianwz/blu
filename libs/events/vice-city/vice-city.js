@@ -2,7 +2,7 @@
 (() => {
   const THEME = 'vice-city-theme';
   const SETTING = 'vice-city';
-  const THEME_END = Date.parse('2026-11-28T17:00:00-03:00');
+  const THEME_END = Date.parse('2026-11-30T12:00:00-03:00');
   const DURATION = 7000;
   const AUDIO_FADE_DURATION = 250;
   const OUTRO_DURATION = 2000;
@@ -10,6 +10,8 @@
   const SNOW_DURATION = 30000;
   const SNOW_FLAKES = 24;
   const END_MODE = new URLSearchParams(window.location.search).get('vice-end');
+  const CHRISTMAS_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+    new URLSearchParams(window.location.search).get('christmas-preview') === '1';
   const ACTIVATION_DELAY = 500;
   const IDLE_CURSOR_DELAY = 5 * 60 * 1000;
   const IDLE_CURSOR_REPEAT_DELAY = 2 * 60 * 1000;
@@ -314,7 +316,7 @@
   }
 
   function hasEnded() {
-    return Date.now() >= THEME_END;
+    return CHRISTMAS_PREVIEW || Date.now() >= THEME_END;
   }
 
   function scheduleShutdown() {
@@ -333,7 +335,7 @@
     shutdownTimer = null;
     clearTimeout(activationTimer);
     activationTimer = null;
-    if (getSetting(SETTING, 'off') === 'on') setSetting(SETTING, 'off');
+    if (!CHRISTMAS_PREVIEW && getSetting(SETTING, 'off') === 'on') setSetting(SETTING, 'off');
     active = false;
     document.body.classList.remove(THEME);
     pending = false;
@@ -779,7 +781,7 @@
 
   function syncTheme() {
     if (hasEnded() && (document.body.classList.contains(THEME) || pending ||
-        activationTimer !== null || getSetting(SETTING, 'off') === 'on')) {
+        activationTimer !== null || (!CHRISTMAS_PREVIEW && getSetting(SETTING, 'off') === 'on'))) {
       shutdownViceCity();
       return;
     }

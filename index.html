@@ -27,6 +27,7 @@
   <title>Blû</title>
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="libs/events/vice-city/vice-city.css">
+  <link rel="stylesheet" href="libs/events/christmas/christmas.css">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1E5FD9">
   <meta name="mobile-web-app-capable" content="yes">
@@ -38,11 +39,18 @@
 <body>
   <script>
     document.body.classList.toggle('dark', document.documentElement.dataset.theme === 'dark');
+    const christmasPreview = ['localhost', '127.0.0.1'].includes(location.hostname) &&
+      new URLSearchParams(location.search).get('christmas-preview') === '1';
     try {
       const settings = JSON.parse(localStorage.getItem('blu:settings') || '{}');
-      if (settings && settings['vice-city'] === 'on') {
+      if (!christmasPreview && settings && settings['vice-city'] === 'on' &&
+          Date.now() < Date.parse('2026-11-30T12:00:00-03:00')) {
         document.body.classList.add('vice-city-theme');
         document.getElementById('bluFavicon').href = 'libs/events/vice-city/icons/blu-vice-city.svg';
+      }
+      if ((christmasPreview || Date.now() >= Date.parse('2026-11-30T13:00:00-03:00')) &&
+          settings && settings['christmas'] === 'on') {
+        document.body.classList.add('christmas-theme');
       }
     } catch (_) {}
   </script>
@@ -102,6 +110,7 @@
     <div class="menu-submenu">
       <button class="menu-submenu-toggle" type="button" data-submenu="aparencia" onclick="toggleSubmenu('aparencia')" aria-expanded="false" aria-controls="submenu-aparencia"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7"/><path d="M14 6h7"/><circle cx="12" cy="6" r="2"/><path d="M3 12h3"/><path d="M10 12h11"/><circle cx="8" cy="12" r="2"/><path d="M3 18h11"/><path d="M18 18h3"/><circle cx="16" cy="18" r="2"/></svg><span class="menu-btn-label">Configurações</span><svg class="menu-icon chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
       <div class="menu-submenu-body" id="submenu-aparencia">
+        <button class="menu-btn" id="christmasThemeBtn" type="button" onclick="toggleChristmasTheme()" aria-pressed="false" title="Ativar ou desativar as cores de Natal" hidden><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4 6l16 12M20 6 4 18M8 4l4 4 4-4M8 20l4-4 4 4M2 10l4 2-4 2M22 10l-4 2 4 2"/></svg><span class="menu-btn-label">Tema de Natal: OFF</span></button>
         <label class="menu-setting-row" title="Escolher tema — Ctrl + Shift + D alterna entre claro e escuro"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /></svg><span class="menu-btn-label">Tema</span><select id="themeSelect" onchange="setThemePreference(this.value)" aria-label="Tema"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
         <button class="menu-btn" onclick="openModal('shortcutsModal')" title="Ver atalhos de teclado — ?"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></svg><span class="menu-btn-label">Atalhos</span></button>
         <button class="menu-btn" id="hideVersionBtn" onclick="toggleVersionVisibility()" title="Mostrar ou ocultar a marca e a versão nesta sessão"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" /></svg><span class="menu-btn-label">Marca e Versão: Visíveis</span></button>

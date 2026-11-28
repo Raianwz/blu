@@ -6,7 +6,8 @@ const path = require('node:path');
 
 const source = fs.readFileSync(path.join(__dirname, 'search.js'), 'utf8');
 
-function setup({ now = Date.parse('2026-11-22T12:00:00-03:00'), search = '' } = {}) {
+function setup({ now = Date.parse('2026-11-22T12:00:00-03:00'), search = '',
+  hostname = 'blu.rwz.app' } = {}) {
   const classList = () => {
     const classes = new Set();
     return {
@@ -47,7 +48,7 @@ function setup({ now = Date.parse('2026-11-22T12:00:00-03:00'), search = '' } = 
   const context = {
     document,
     Date: { now: () => now, parse: Date.parse },
-    window: { location: { search }, matchMedia: () => ({ matches: false }) },
+    window: { location: { search, hostname }, matchMedia: () => ({ matches: false }) },
     URLSearchParams,
     CustomEvent: class { constructor(type) { this.type = type; } },
     clearTimeout() {},
@@ -110,7 +111,7 @@ test('aspas e filtro Texto buscam diretamente sem aviso de fallback', () => {
 });
 
 test('busca especial após o evento aponta para Leonida sem exibir a pista', () => {
-  const end = Date.parse('2026-11-28T17:00:00-03:00');
+  const end = Date.parse('2026-11-30T12:00:00-03:00');
   const farewellEnd = Date.parse('2026-12-01T00:00:00-03:00');
   const before = setup({ now: end - 1 });
   before.search('#BlûViceCity19');
@@ -144,4 +145,13 @@ test('prévias vice-end mostram a busca pós-evento antes da data', () => {
     december.search('#BlûViceCity19');
     assert.equal(december.noResults.innerHTML.includes('Leonida'), false);
   }
+});
+
+test('prévia local de Natal também mostra a busca pós-evento', () => {
+  const preview = setup({ hostname: 'localhost', search: '?christmas-preview=1' });
+  preview.search('#BlûViceCity19');
+  assert.match(preview.noResults.innerHTML, /procure em Leonida\./);
+  const publicQuery = setup({ search: '?christmas-preview=1' });
+  publicQuery.search('#BlûViceCity19');
+  assert.doesNotMatch(publicQuery.noResults.innerHTML, /procure em Leonida\./);
 });

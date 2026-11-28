@@ -1,0 +1,103 @@
+/* Winter palette for the Blû interface; Vice City keeps its own farewell. */
+#christmasThemeBtn[hidden] { display: none; }
+
+body.christmas-theme:not(.vice-city-theme) {
+  --bg: #eef5f6;
+  --surface: #ffffff;
+  --surface2: #e7f1ee;
+  --border: #c9dcda;
+  --text: #173343;
+  --text2: #49636e;
+  --accent1: #176a80;
+  --accent2: #247359;
+  --btn-public-1: #167488;
+  --btn-public-2: #246b58;
+  --btn-private-1: #667d89;
+  --btn-private-2: #4d6473;
+  --btn-default-1: #a27425;
+  --btn-default-2: #78571f;
+  --topbar-bg: #edf6f3;
+  --topbar-shadow: rgba(19, 67, 78, .13);
+  --shadow: rgba(19, 67, 78, .12);
+  background-image: linear-gradient(150deg, #eff7f9 0%, #f0f7f3 56%, #f8f4e9 100%);
+  background-attachment: fixed;
+}
+
+body.dark.christmas-theme:not(.vice-city-theme) {
+  --bg: #0d1b27;
+  --surface: #152b36;
+  --surface2: #1a3740;
+  --border: #365b61;
+  --text: #edf8f7;
+  --text2: #bed3d2;
+  --accent1: #65c9d7;
+  --accent2: #84cfa3;
+  --btn-public-1: #1e7183;
+  --btn-public-2: #236c5e;
+  --btn-private-1: #526d82;
+  --btn-private-2: #405a70;
+  --btn-default-1: #927238;
+  --btn-default-2: #6e592f;
+  --topbar-bg: #112631;
+  --topbar-shadow: rgba(0, 0, 0, .4);
+  --shadow: rgba(0, 0, 0, .28);
+  background-image: linear-gradient(150deg, #102634 0%, #102b2c 60%, #2a2b24 100%);
+}
+
+body.button-visual-new.christmas-theme:not(.vice-city-theme) {
+  --btn-public-2: var(--btn-public-1);
+  --btn-private-2: var(--btn-private-1);
+  --btn-default-2: var(--btn-default-1);
+}
+
+body.christmas-theme:not(.vice-city-theme) #topbar {
+  border-bottom-color: color-mix(in srgb, #c7a85c 48%, var(--border));
+}
+
+body.christmas-theme:not(.vice-city-theme) .section-head {
+  position: relative;
+  background-image: linear-gradient(100deg, rgba(208, 176, 97, .14), transparent 40%);
+}
+
+body.christmas-theme:not(.vice-city-theme) .section-head::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(180deg, #60c5d9, #4b9c77 55%, #d7b665);
+}
+
+body.christmas-theme:not(.vice-city-theme) .section-wrap {
+  border-color: color-mix(in srgb, #8bbab0 34%, var(--border));
+}
+
+/* Tiny drifting dots pass through pointer input. */
+body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .26;
+  background-image:
+    radial-gradient(circle, #3c9aaa 1.5px, transparent 2px),
+    radial-gradient(circle, #74b8bd 1px, transparent 1.5px);
+  background-size: 213px 241px, 317px 293px;
+  background-position: 17px -24px, 92px -77px;
+  animation: christmas-snow 16s linear infinite;
+}
+
+body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
+  opacity: .34;
+  background-image:
+    radial-gradient(circle, #e9f7ff 1.5px, transparent 2px),
+    radial-gradient(circle, #d3f1f5 1px, transparent 1.5px);
+}
+
+@keyframes christmas-snow {
+  to { background-position: 17px 940px, 92px 1095px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before { display: none; }
+}
