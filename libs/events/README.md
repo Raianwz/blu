@@ -76,9 +76,11 @@ O menu Configurações oferece os estilos Clássico, Noite Feliz, Inverno, Choco
 Árvore de Natal. A escolha fica em `blu:settings["christmasPalette"]` e muda apenas as
 cores de visibilidade dos botões; cores personalizadas permanecem intactas.
 
-A neve discreta começa após cinco minutos sem interação na primeira vez e, nas seguintes, após
-dois minutos. Depois de uma interação, ela para 30 segundos após a última
-atividade. A neve não aparece em abas ocultas nem com movimento reduzido.
+A neve discreta começa ao ativar o tema e permanece por dois minutos, mesmo
+durante interações. Depois, pode reaparecer após dois minutos de inatividade;
+uma interação a encerra após um minuto. Desativar o tema remove a neve e os
+temporizadores imediatamente. A neve não aparece em abas ocultas nem com
+movimento reduzido.
 Para testar antes da data, abra
 `/?christmas-preview=1` em localhost: a página simula o Vice City encerrado sem
 alterar sua preferência salva e libera o botão de Natal apenas nessa prévia local.

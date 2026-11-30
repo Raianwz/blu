@@ -29,7 +29,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     clearTimeout(id) { timers.delete(id); },
     document: {
       visibilityState: 'visible',
-      body: { dataset: {}, classList: { toggle(name, enabled) {
+      body: { dataset: {}, classList: { add: name => classes.add(name), toggle(name, enabled) {
         if (enabled) classes.add(name);
         else classes.delete(name);
       }, contains: name => classes.has(name) } },
@@ -113,19 +113,25 @@ test('o seletor do menu oferece a paleta Árvore de Natal', () => {
   assert.match(html, /const palettes = \[[^\]]*'christmas-tree'\]/);
 });
 
-test('neve começa após cinco minutos, reaparece após dois e para 30 segundos após interação', () => {
+test('neve começa ao ativar, dura dois minutos e depois segue a inatividade', () => {
   const state = setup({ now: start, saved: 'on' });
-  assert.equal(state.classes.has('christmas-snowing'), false);
-  state.emit('document:pointermove');
-  state.runTimer(5 * 60 * 1000);
   assert.equal(state.classes.has('christmas-snowing'), true);
+  state.emit('document:pointermove');
   state.emit('document:pointerdown');
-  state.runTimer(30 * 1000);
+  assert.equal(state.timers.size, 1);
+  state.runTimer(2 * 60 * 1000);
   assert.equal(state.classes.has('christmas-snowing'), false);
   state.runTimer(2 * 60 * 1000);
   assert.equal(state.classes.has('christmas-snowing'), true);
+  state.emit('document:pointerdown');
+  state.runTimer(60 * 1000);
+  assert.equal(state.classes.has('christmas-snowing'), false);
   state.context.window.toggleChristmasTheme();
   assert.equal(state.classes.has('christmas-snowing'), false);
+  assert.equal(state.timers.size, 0);
+  state.context.window.toggleChristmasTheme();
+  assert.equal(state.classes.has('christmas-snowing'), true);
+  state.context.window.toggleChristmasTheme();
   assert.equal(state.timers.size, 0);
 });
 
@@ -141,6 +147,6 @@ test('movimento reduzido e aba oculta impedem a neve', () => {
   assert.equal(hidden.timers.size, 0);
   hidden.context.document.visibilityState = 'visible';
   hidden.emit('document:visibilitychange');
-  hidden.runTimer(5 * 60 * 1000);
+  hidden.runTimer(2 * 60 * 1000);
   assert.equal(hidden.classes.has('christmas-snowing'), true);
 });

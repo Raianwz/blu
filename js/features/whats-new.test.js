@@ -11,7 +11,7 @@ test('novidades mostram apenas busca avançada e Natal, com ativação no horár
   let now = start - 1;
   let modal = null;
   let html = '';
-  const updates = new Map([['seenVersion', '1.10.1']]);
+  const updates = new Map([['seenVersion', '1.10.2']]);
   const document = {
     getElementById(id) { return id === 'whatsNewModal' ? modal : null; },
     body: {

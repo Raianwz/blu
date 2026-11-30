@@ -3,16 +3,18 @@
   const START = Date.parse('2026-11-30T13:00:00-03:00');
   const PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
     new URLSearchParams(window.location.search).get('christmas-preview') === '1';
-  const FIRST_SNOW_DELAY = 5 * 60 * 1000;
   const NEXT_SNOW_DELAY = 2 * 60 * 1000;
-  const SNOW_STOP_DELAY = 30 * 1000;
+  const FIRST_SNOW_DURATION = 2 * 60 * 1000;
+  const SNOW_STOP_DELAY = 60 * 1000;
   const PALETTES = ['classic', 'silent-night', 'winter', 'chocolate', 'christmas-tree'];
   let startTimer = null;
   let snowTimer = null;
   let snowStopTimer = null;
+  let firstSnowTimer = null;
   let snowReady = false;
   let snowShownOnce = false;
   let snowing = false;
+  let firstSnowing = false;
 
   function canSnow() {
     return document.body.classList.contains('christmas-theme') &&
@@ -28,7 +30,9 @@
   function clearSnowTimers() {
     clearTimeout(snowTimer);
     clearTimeout(snowStopTimer);
-    snowTimer = snowStopTimer = null;
+    clearTimeout(firstSnowTimer);
+    snowTimer = snowStopTimer = firstSnowTimer = null;
+    firstSnowing = false;
   }
 
   function scheduleSnow(delay) {
@@ -52,11 +56,24 @@
     }
     if (snowReady) return;
     snowReady = true;
-    scheduleSnow(snowShownOnce ? NEXT_SNOW_DELAY : FIRST_SNOW_DELAY);
+    if (snowShownOnce) {
+      scheduleSnow(NEXT_SNOW_DELAY);
+      return;
+    }
+    snowShownOnce = true;
+    snowing = firstSnowing = true;
+    document.body.classList.add('christmas-snowing');
+    firstSnowTimer = setTimeout(() => {
+      firstSnowTimer = null;
+      firstSnowing = false;
+      hideSnow();
+      if (canSnow()) scheduleSnow(NEXT_SNOW_DELAY);
+    }, FIRST_SNOW_DURATION);
   }
 
   function onInteraction() {
     if (!canSnow()) return;
+    if (firstSnowing) return;
     if (snowing) {
       clearTimeout(snowStopTimer);
       snowStopTimer = setTimeout(() => {
