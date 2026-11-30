@@ -67,8 +67,16 @@ cursor; recarregar a página reinicia o prazo da primeira aparição.
 
 O tema de Natal fica disponível em 30/11/2026 às 13h de Brasília. Ele é ativado
 manualmente em Configurações ou pelo aviso no What's New; a escolha é salva em
-`blu:settings["christmas"]`. O visual usa azul, verde e dourado. A neve discreta
-começa após cinco minutos sem interação na primeira vez e, nas seguintes, após
+`blu:settings["christmas"]`. A paleta padrão Natal Clássico usa vermelho vinho
+nos botões públicos, verde pinheiro nos privados, dourado quente nos botões
+padrão e tons de creme no modo claro. Cabeçalhos, menus, foco e ações seguem o
+acabamento dos eventos sazonais sem alterar cores personalizadas dos botões.
+
+O menu Configurações oferece os estilos Clássico, Noite Feliz, Inverno, Chocolate e
+Árvore de Natal. A escolha fica em `blu:settings["christmasPalette"]` e muda apenas as
+cores de visibilidade dos botões; cores personalizadas permanecem intactas.
+
+A neve discreta começa após cinco minutos sem interação na primeira vez e, nas seguintes, após
 dois minutos. Depois de uma interação, ela para 30 segundos após a última
 atividade. A neve não aparece em abas ocultas nem com movimento reduzido.
 Para testar antes da data, abra

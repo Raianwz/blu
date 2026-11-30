@@ -6,6 +6,7 @@
   const FIRST_SNOW_DELAY = 5 * 60 * 1000;
   const NEXT_SNOW_DELAY = 2 * 60 * 1000;
   const SNOW_STOP_DELAY = 30 * 1000;
+  const PALETTES = ['classic', 'silent-night', 'winter', 'chocolate', 'christmas-tree'];
   let startTimer = null;
   let snowTimer = null;
   let snowStopTimer = null;
@@ -70,14 +71,23 @@
     clearTimeout(startTimer);
     const now = Date.now();
     const available = PREVIEW || now >= START;
+    const enabled = available && getSetting('christmas', 'off') === 'on';
+    const savedPalette = getSetting('christmasPalette', 'classic');
+    const palette = PALETTES.includes(savedPalette) ? savedPalette : 'classic';
     const button = document.getElementById('christmasThemeBtn');
     if (button) {
       button.hidden = !available;
-      button.setAttribute('aria-pressed', String(available && getSetting('christmas', 'off') === 'on'));
+      button.setAttribute('aria-pressed', String(enabled));
       button.querySelector('.menu-btn-label').textContent =
-        `Tema de Natal: ${available && getSetting('christmas', 'off') === 'on' ? 'ON' : 'OFF'}`;
+        `Tema de Natal: ${enabled ? 'ON' : 'OFF'}`;
     }
-    document.body.classList.toggle('christmas-theme', available && getSetting('christmas', 'off') === 'on');
+    const paletteRow = document.getElementById('christmasPaletteRow');
+    const paletteSelect = document.getElementById('christmasPaletteSelect');
+    if (paletteRow) paletteRow.hidden = !enabled;
+    if (paletteSelect) paletteSelect.value = palette;
+    document.body.classList.toggle('christmas-theme', enabled);
+    if (enabled) document.body.dataset.christmasPalette = palette;
+    else delete document.body.dataset.christmasPalette;
     syncSnow();
     window.updateWhatsNewButtonUI?.();
     if (!PREVIEW && now < START) startTimer = setTimeout(syncChristmasTheme, START - now);
@@ -86,6 +96,14 @@
   function toggleChristmasTheme() {
     if (!PREVIEW && Date.now() < START) return;
     setSetting('christmas', getSetting('christmas', 'off') === 'on' ? 'off' : 'on');
+    syncChristmasTheme();
+  }
+
+  function setChristmasPalette(value) {
+    if (!PALETTES.includes(value)) return;
+    if (!PREVIEW && Date.now() < START) return;
+    if (getSetting('christmas', 'off') !== 'on') return;
+    setSetting('christmasPalette', value);
     syncChristmasTheme();
   }
 
@@ -105,4 +123,5 @@
 
   window.initChristmasTheme = initChristmasTheme;
   window.toggleChristmasTheme = toggleChristmasTheme;
+  window.setChristmasPalette = setChristmasPalette;
 })();

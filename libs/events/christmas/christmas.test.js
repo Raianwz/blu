@@ -5,12 +5,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, 'christmas.js'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../../../index.html'), 'utf8');
 const start = Date.parse('2026-11-30T13:00:00-03:00');
 
 function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
-  saved = 'off', reducedMotion = false } = {}) {
+  saved = 'off', palette = 'classic', reducedMotion = false } = {}) {
   const classes = new Set();
-  const settings = new Map([['christmas', saved]]);
+  const settings = new Map([['christmas', saved], ['christmasPalette', palette]]);
   const timers = new Map();
   const listeners = new Map();
   const button = {
@@ -18,6 +19,8 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     setAttribute(name, value) { this.attributes.set(name, value); },
     querySelector() { return this.label; }
   };
+  const paletteRow = { hidden: true };
+  const paletteSelect = { value: 'classic' };
   let timerId = 0;
   const context = {
     Date: { now: () => now, parse: Date.parse }, URLSearchParams,
@@ -26,11 +29,12 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     clearTimeout(id) { timers.delete(id); },
     document: {
       visibilityState: 'visible',
-      body: { classList: { toggle(name, enabled) {
+      body: { dataset: {}, classList: { toggle(name, enabled) {
         if (enabled) classes.add(name);
         else classes.delete(name);
       }, contains: name => classes.has(name) } },
-      getElementById: id => id === 'christmasThemeBtn' ? button : null,
+      getElementById: id => ({ christmasThemeBtn: button, christmasPaletteRow: paletteRow,
+        christmasPaletteSelect: paletteSelect })[id] || null,
       addEventListener(name, fn) { listeners.set(`document:${name}`, fn); }
     },
     window: {
@@ -41,7 +45,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   };
   vm.runInNewContext(source, context);
   context.window.initChristmasTheme();
-  return { classes, settings, timers, button, context, setTime(value) { now = value; },
+  return { classes, settings, timers, button, paletteRow, paletteSelect, context, setTime(value) { now = value; },
     emit(name, event) { listeners.get(name)(event); },
     runTimer(ms) {
       const entry = [...timers].find(([, timer]) => timer.ms === ms);
@@ -79,6 +83,34 @@ test('preferência de Natal volta após recarregar e a prévia é só local', ()
   assert.equal(preview.classes.has('christmas-theme'), true);
   const publicQuery = setup({ search: '?christmas-preview=1' });
   assert.equal(publicQuery.button.hidden, true);
+});
+
+test('sabores de Natal aparecem só com o tema ativo e persistem nas preferências', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'winter' });
+  assert.equal(state.paletteRow.hidden, false);
+  assert.equal(state.paletteSelect.value, 'winter');
+  assert.equal(state.context.document.body.dataset.christmasPalette, 'winter');
+  state.context.window.setChristmasPalette('christmas-tree');
+  assert.equal(state.settings.get('christmasPalette'), 'christmas-tree');
+  assert.equal(state.context.document.body.dataset.christmasPalette, 'christmas-tree');
+  state.context.window.setChristmasPalette('invalid');
+  assert.equal(state.settings.get('christmasPalette'), 'christmas-tree');
+  state.context.window.toggleChristmasTheme();
+  assert.equal(state.paletteRow.hidden, true);
+  assert.equal(state.context.document.body.dataset.christmasPalette, undefined);
+  state.context.window.setChristmasPalette('chocolate');
+  assert.equal(state.settings.get('christmasPalette'), 'christmas-tree');
+  state.context.window.toggleChristmasTheme();
+  assert.equal(state.paletteSelect.value, 'christmas-tree');
+  assert.equal(state.context.document.body.dataset.christmasPalette, 'christmas-tree');
+});
+
+test('o seletor do menu oferece a paleta Árvore de Natal', () => {
+  const select = html.match(/<select id="christmasPaletteSelect"[\s\S]*?<\/select>/)?.[0];
+  assert.ok(select);
+  assert.match(select, /<option value="christmas-tree">Árvore de Natal<\/option>/);
+  assert.doesNotMatch(select, /value="neptune"/);
+  assert.match(html, /const palettes = \[[^\]]*'christmas-tree'\]/);
 });
 
 test('neve começa após cinco minutos, reaparece após dois e para 30 segundos após interação', () => {

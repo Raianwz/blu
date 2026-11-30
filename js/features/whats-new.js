@@ -13,7 +13,7 @@ const WHATS_NEW_ITEMS = [
     status: 'new',
     title: 'Tema de Natal',
     description: available => available
-      ? 'O azul do Blû encontra verde, dourado e uma neve discreta. Ative em Configurações ou <button class="whats-new-search-hint" type="button" onclick="toggleChristmasTheme(); closeModal(\'whatsNewModal\')">ative agora</button>.'
+      ? 'O Natal chega com estilos de cores e uma neve discreta. Ative em Configurações ou <button class="whats-new-search-hint" type="button" onclick="toggleChristmasTheme(); closeModal(\'whatsNewModal\')">ative agora</button>.'
       : 'O azul do Blû encontra verde, dourado e uma neve discreta. Disponível em 30/11 às 13h, horário de Brasília.'
   },
   {
