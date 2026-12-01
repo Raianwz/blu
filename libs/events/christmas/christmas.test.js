@@ -21,6 +21,13 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   };
   const paletteRow = { hidden: true };
   const paletteSelect = { value: 'classic' };
+  const makeAsset = (name, value) => ({
+    attributes: new Map([[name, value]]),
+    getAttribute(key) { return this.attributes.get(key); },
+    setAttribute(key, next) { this.attributes.set(key, next); }
+  });
+  const favicon = makeAsset('href', 'assets/icons/blu.svg');
+  const aboutLogo = makeAsset('src', 'assets/icons/icon-192.png');
   let timerId = 0;
   const context = {
     Date: { now: () => now, parse: Date.parse }, URLSearchParams,
@@ -34,7 +41,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
         else classes.delete(name);
       }, contains: name => classes.has(name) } },
       getElementById: id => ({ christmasThemeBtn: button, christmasPaletteRow: paletteRow,
-        christmasPaletteSelect: paletteSelect })[id] || null,
+        christmasPaletteSelect: paletteSelect, bluFavicon: favicon, aboutBluLogo: aboutLogo })[id] || null,
       addEventListener(name, fn) { listeners.set(`document:${name}`, fn); }
     },
     window: {
@@ -45,7 +52,8 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   };
   vm.runInNewContext(source, context);
   context.window.initChristmasTheme();
-  return { classes, settings, timers, button, paletteRow, paletteSelect, context, setTime(value) { now = value; },
+  return { classes, settings, timers, button, paletteRow, paletteSelect, favicon, aboutLogo,
+    context, setTime(value) { now = value; },
     emit(name, event) { listeners.get(name)(event); },
     runTimer(ms) {
       const entry = [...timers].find(([, timer]) => timer.ms === ms);
@@ -83,6 +91,17 @@ test('preferência de Natal volta após recarregar e a prévia é só local', ()
   assert.equal(preview.classes.has('christmas-theme'), true);
   const publicQuery = setup({ search: '?christmas-preview=1' });
   assert.equal(publicQuery.button.hidden, true);
+});
+
+test('favicon e logo Sobre acompanham a ativação do Natal', () => {
+  const state = setup({ now: start });
+  state.context.window.toggleChristmasTheme();
+  const christmasIcon = 'libs/events/christmas/icons/blu-christmas.svg';
+  assert.equal(state.favicon.getAttribute('href'), christmasIcon);
+  assert.equal(state.aboutLogo.getAttribute('src'), christmasIcon);
+  state.context.window.toggleChristmasTheme();
+  assert.equal(state.favicon.getAttribute('href'), 'assets/icons/blu.svg');
+  assert.equal(state.aboutLogo.getAttribute('src'), 'assets/icons/icon-192.png');
 });
 
 test('sabores de Natal aparecem só com o tema ativo e persistem nas preferências', () => {

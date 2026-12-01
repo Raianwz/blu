@@ -71,6 +71,8 @@ manualmente em Configurações ou pelo aviso no What's New; a escolha é salva e
 nos botões públicos, verde pinheiro nos privados, dourado quente nos botões
 padrão e tons de creme no modo claro. Cabeçalhos, menus, foco e ações seguem o
 acabamento dos eventos sazonais sem alterar cores personalizadas dos botões.
+Enquanto o tema estiver ativo, `christmas/icons/blu-christmas.svg` aparece no
+favicon e na janela Sobre; ao desligá-lo, o ícone padrão retorna.
 
 O menu Configurações oferece os estilos Clássico, Noite Feliz, Inverno, Chocolate e
 Árvore de Natal. A escolha fica em `blu:settings["christmasPalette"]` e muda o

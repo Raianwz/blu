@@ -452,9 +452,12 @@
 
   function syncBranding() {
     const halloween = document.body.classList.contains('halloween-theme');
+    const christmas = document.body.classList.contains('christmas-theme');
     const faviconPath = halloween ? 'libs/events/halloween/icons/blu-halloween.svg'
+      : christmas ? 'libs/events/christmas/icons/blu-christmas.svg'
       : eligible() ? VICE_LOGO : 'assets/icons/blu.svg';
     const aboutLogoPath = halloween ? 'libs/events/halloween/icons/blu-halloween.svg'
+      : christmas ? 'libs/events/christmas/icons/blu-christmas.svg'
       : eligible() ? VICE_LOGO : 'assets/icons/icon-192.png';
     const favicon = document.getElementById('bluFavicon');
     if (favicon?.getAttribute('href') !== faviconPath) favicon?.setAttribute('href', faviconPath);

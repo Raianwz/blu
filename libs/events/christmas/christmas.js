@@ -1,6 +1,7 @@
 // Seasonal colors begin on November 30; local preview simulates the handoff.
 (() => {
   const START = Date.parse('2026-11-30T13:00:00-03:00');
+  const CHRISTMAS_LOGO = 'libs/events/christmas/icons/blu-christmas.svg';
   const PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
     new URLSearchParams(window.location.search).get('christmas-preview') === '1';
   const NEXT_SNOW_DELAY = 2 * 60 * 1000;
@@ -81,7 +82,19 @@
         hideSnow();
       }, SNOW_STOP_DELAY);
     }
-    scheduleSnow(snowShownOnce ? NEXT_SNOW_DELAY : FIRST_SNOW_DELAY);
+    scheduleSnow(NEXT_SNOW_DELAY);
+  }
+
+  function syncBranding(enabled) {
+    const favicon = document.getElementById('bluFavicon');
+    const aboutLogo = document.getElementById('aboutBluLogo');
+    if (enabled) {
+      if (favicon?.getAttribute('href') !== CHRISTMAS_LOGO) favicon?.setAttribute('href', CHRISTMAS_LOGO);
+      if (aboutLogo?.getAttribute('src') !== CHRISTMAS_LOGO) aboutLogo?.setAttribute('src', CHRISTMAS_LOGO);
+    } else {
+      if (favicon?.getAttribute('href') === CHRISTMAS_LOGO) favicon.setAttribute('href', 'assets/icons/blu.svg');
+      if (aboutLogo?.getAttribute('src') === CHRISTMAS_LOGO) aboutLogo.setAttribute('src', 'assets/icons/icon-192.png');
+    }
   }
 
   function syncChristmasTheme() {
@@ -105,6 +118,7 @@
     document.body.classList.toggle('christmas-theme', enabled);
     if (enabled) document.body.dataset.christmasPalette = palette;
     else delete document.body.dataset.christmasPalette;
+    syncBranding(enabled);
     syncSnow();
     window.updateWhatsNewButtonUI?.();
     if (!PREVIEW && now < START) startTimer = setTimeout(syncChristmasTheme, START - now);

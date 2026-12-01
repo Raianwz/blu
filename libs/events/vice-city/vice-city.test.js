@@ -289,6 +289,15 @@ test('Halloween impede a intro; trocar de aba pausa e retoma sem repetir', () =>
   assert.equal(state.body.children.length, 0);
 });
 
+test('sincronização do Vice City preserva o ícone de Natal ativo', () => {
+  const state = setup();
+  state.classes.add('christmas-theme');
+  state.changed();
+  const christmasIcon = 'libs/events/christmas/icons/blu-christmas.svg';
+  assert.equal(state.branding.bluFavicon.getAttribute('href'), christmasIcon);
+  assert.equal(state.branding.aboutBluLogo.getAttribute('src'), christmasIcon);
+});
+
 test('código Konami alterna o tema e ignora digitação em campos', () => {
   const state = setup();
   const keys = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',

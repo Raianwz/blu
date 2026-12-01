@@ -63,6 +63,7 @@
       if ((christmasPreview || Date.now() >= Date.parse('2026-11-30T13:00:00-03:00')) &&
         settings && settings['christmas'] === 'on') {
         document.body.classList.add('christmas-theme');
+        document.getElementById('bluFavicon').href = 'libs/events/christmas/icons/blu-christmas.svg';
         const palettes = ['classic', 'silent-night', 'winter', 'chocolate', 'christmas-tree'];
         document.body.dataset.christmasPalette = palettes.includes(settings.christmasPalette)
           ? settings.christmasPalette : 'classic';
