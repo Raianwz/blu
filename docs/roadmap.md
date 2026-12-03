@@ -9,6 +9,13 @@ Este documento reúne recursos planejados, polimentos e decisões de produto ain
 - [ ] Experimentar uma versão natalina das aranhas do Halloween: enquanto neva, um ou dois botões visíveis podem ganhar uma camada discreta de geada. Ao acionar o botão, o gelo se quebra ou derrete brevemente e a ação de copiar acontece normalmente. Ao terminar a neve ou desligar o tema, remover toda a geada.
   - Manter o texto, o ícone, as cores personalizadas e o foco de teclado legíveis; não bloquear clique ou toque nem alterar os dados salvos.
   - Evitar botões em edição, pausar na aba oculta e oferecer aparência estática para quem prefere movimento reduzido.
+- [ ] Árvore de Natal: a cada botão copiado, acender discretamente uma luz numa pequena árvore que se completa durante a sessão.
+- [ ] Noite Feliz: fazer algumas estrelas cintilarem no fundo quando a neve começa.
+- [ ] Chocolate: mostrar uma xícara com vapor suave após um período de inatividade.
+- [ ] Presente escondido: ocasionalmente exibir um pacote entre as seções que revela uma mensagem curta ou um ícone temporário ao clicar.
+- [ ] Busca secreta: pesquisar uma frase natalina revela uma surpresa visual.
+
+Essas brincadeiras devem ser discretas, não interromper cópia ou navegação e respeitar movimento reduzido. A árvore que ganha luzes ao copiar é a primeira candidata para implementação.
 
 ### Encerramento do Vice City (novembro de 2026)
 

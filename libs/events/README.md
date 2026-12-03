@@ -76,8 +76,9 @@ favicon e na janela Sobre; ao desligá-lo, o ícone padrão retorna.
 
 O menu Configurações oferece os estilos Clássico, Noite Feliz, Inverno, Chocolate e
 Árvore de Natal. A escolha fica em `blu:settings["christmasPalette"]` e muda o
-fundo da página e as cores de visibilidade dos botões; cores personalizadas
-permanecem intactas.
+fundo da página, as cores de visibilidade dos botões e a paleta das seções nos
+modos claro e escuro. O menu mantém o visual natalino e as cores personalizadas
+dos botões permanecem intactas.
 
 A neve discreta começa ao ativar o tema e permanece por dois minutos, mesmo
 durante interações. Depois, pode reaparecer após dois minutos de inatividade;

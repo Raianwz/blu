@@ -25,6 +25,9 @@ body.christmas-theme:not(.vice-city-theme) {
   --christmas-section-ink: #2c4637;
   --christmas-section-muted: #5c725f;
   --christmas-section-badge: #e6eadc;
+  --christmas-section-surface: #fffaf2;
+  --christmas-section-head: #eee9d9;
+  --christmas-section-border: #d0bda1;
   --christmas-glow-border: #9d7b42;
   --christmas-glow: rgba(139, 97, 43, .17);
   --christmas-menu-active: #713448;
@@ -62,6 +65,9 @@ body.dark.christmas-theme:not(.vice-city-theme) {
   --christmas-section-ink: #f4f0e4;
   --christmas-section-muted: #c5d1c1;
   --christmas-section-badge: #385043;
+  --christmas-section-surface: #1c2b27;
+  --christmas-section-head: #2b382e;
+  --christmas-section-border: #5a604b;
   --christmas-glow-border: #b89455;
   --christmas-glow: rgba(210, 171, 99, .18);
   --christmas-menu-active: #f0d397;
@@ -80,6 +86,14 @@ body.dark.christmas-theme:not(.vice-city-theme) {
 /* Seasonal flavors change the page background and visibility colors. */
 body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="silent-night"] {
   --bg: #eff0f8;
+  --christmas-section-ink: #29395c;
+  --christmas-section-muted: #627093;
+  --christmas-section-badge: #dfe5f6;
+  --christmas-section-surface: #fbfaff;
+  --christmas-section-head: #e8eafb;
+  --christmas-section-border: #c9cee5;
+  --christmas-glow-border: #7182b1;
+  --christmas-glow: rgba(82, 102, 163, .16);
   --btn-public-1: #354b7a;
   --btn-public-2: #26375d;
   --btn-private-1: #70527e;
@@ -90,6 +104,14 @@ body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="silent-night"
 }
 body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="silent-night"] {
   --bg: #101629;
+  --christmas-section-ink: #f1f2fa;
+  --christmas-section-muted: #b9c4df;
+  --christmas-section-badge: #344264;
+  --christmas-section-surface: #182036;
+  --christmas-section-head: #252e4b;
+  --christmas-section-border: #465573;
+  --christmas-glow-border: #889dd2;
+  --christmas-glow: rgba(128, 151, 211, .2);
   --btn-public-1: #405b8a;
   --btn-public-2: #2c416a;
   --btn-private-1: #795b88;
@@ -98,6 +120,14 @@ body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="silent-n
 }
 body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="winter"] {
   --bg: #edf6fa;
+  --christmas-section-ink: #24455b;
+  --christmas-section-muted: #5f7584;
+  --christmas-section-badge: #d0e6ee;
+  --christmas-section-surface: #fcfeff;
+  --christmas-section-head: #e0edf4;
+  --christmas-section-border: #b5d0db;
+  --christmas-glow-border: #78a9bd;
+  --christmas-glow: rgba(76, 145, 174, .16);
   --btn-public-1: #356b8d;
   --btn-public-2: #24536f;
   --btn-private-1: #53677a;
@@ -108,6 +138,14 @@ body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="winter"] {
 }
 body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="winter"] {
   --bg: #0d1d2b;
+  --christmas-section-ink: #eaf5fa;
+  --christmas-section-muted: #bdd6e2;
+  --christmas-section-badge: #31556a;
+  --christmas-section-surface: #152837;
+  --christmas-section-head: #203c4e;
+  --christmas-section-border: #3d6477;
+  --christmas-glow-border: #7cb5ce;
+  --christmas-glow: rgba(98, 172, 205, .2);
   --btn-public-1: #397395;
   --btn-public-2: #285a78;
   --btn-private-1: #5a7082;
@@ -116,6 +154,14 @@ body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="winter"]
 }
 body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="chocolate"] {
   --bg: #f6eee4;
+  --christmas-section-ink: #503b32;
+  --christmas-section-muted: #7c6757;
+  --christmas-section-badge: #e9d9c6;
+  --christmas-section-surface: #fff9f3;
+  --christmas-section-head: #eee0d3;
+  --christmas-section-border: #d1b69e;
+  --christmas-glow-border: #a87d56;
+  --christmas-glow: rgba(147, 93, 48, .17);
   --btn-public-1: #754633;
   --btn-public-2: #563225;
   --btn-private-1: #6e5942;
@@ -126,6 +172,14 @@ body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="chocolate"] {
 }
 body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="chocolate"] {
   --bg: #211914;
+  --christmas-section-ink: #f5e9dc;
+  --christmas-section-muted: #cbb29b;
+  --christmas-section-badge: #564034;
+  --christmas-section-surface: #291f1b;
+  --christmas-section-head: #3c2c25;
+  --christmas-section-border: #71503d;
+  --christmas-glow-border: #b88558;
+  --christmas-glow: rgba(176, 120, 72, .2);
   --btn-public-1: #83503b;
   --btn-public-2: #623a2b;
   --btn-private-1: #78634a;
@@ -134,6 +188,14 @@ body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="chocolat
 }
 body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="christmas-tree"] {
   --bg: #eef4e7;
+  --christmas-section-ink: #304a2d;
+  --christmas-section-muted: #687c52;
+  --christmas-section-badge: #dbe7c5;
+  --christmas-section-surface: #fcfdf7;
+  --christmas-section-head: #e7eedb;
+  --christmas-section-border: #b7c59e;
+  --christmas-glow-border: #9a8a49;
+  --christmas-glow: rgba(126, 133, 58, .17);
   --btn-public-1: #236347;
   --btn-public-2: #164a35;
   --btn-private-1: #536b30;
@@ -144,6 +206,14 @@ body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="christmas-tre
 }
 body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="christmas-tree"] {
   --bg: #0f2018;
+  --christmas-section-ink: #edf5e4;
+  --christmas-section-muted: #c4d9aa;
+  --christmas-section-badge: #395139;
+  --christmas-section-surface: #16251b;
+  --christmas-section-head: #293c2a;
+  --christmas-section-border: #4c673e;
+  --christmas-glow-border: #b4a25f;
+  --christmas-glow: rgba(170, 159, 78, .2);
   --btn-public-1: #2b7250;
   --btn-public-2: #1b563b;
   --btn-private-1: #5f7739;
@@ -163,6 +233,8 @@ body.christmas-theme:not(.vice-city-theme) #topbar {
 
 body.christmas-theme:not(.vice-city-theme) .section-head {
   position: relative;
+  background-color: var(--christmas-section-head);
+  border-bottom-color: var(--christmas-section-border);
   background-image: linear-gradient(100deg,
     color-mix(in srgb, var(--btn-default-1) 17%, transparent),
     color-mix(in srgb, var(--btn-private-1) 7%, transparent) 52%,
@@ -181,7 +253,8 @@ body.christmas-theme:not(.vice-city-theme) .section-head::before {
 }
 
 body.christmas-theme:not(.vice-city-theme) .section-wrap {
-  border-color: color-mix(in srgb, var(--btn-default-1) 30%, var(--border));
+  background: var(--christmas-section-surface);
+  border-color: var(--christmas-section-border);
 }
 
 body.christmas-theme:not(.vice-city-theme) .section-head .section-title,
