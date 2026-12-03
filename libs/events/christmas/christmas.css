@@ -28,8 +28,10 @@ body.christmas-theme:not(.vice-city-theme) {
   --christmas-section-surface: #fffaf2;
   --christmas-section-head: #eee9d9;
   --christmas-section-border: #d0bda1;
+  --christmas-detail-a: #864050;
+  --christmas-detail-b: #246448;
+  --christmas-detail-c: #a07429;
   --christmas-glow-border: #9d7b42;
-  --christmas-glow: rgba(139, 97, 43, .17);
   --christmas-menu-active: #713448;
   --christmas-menu-active-bg: #f1e1dc;
   --christmas-menu-hover-bg: #eee7d8;
@@ -68,8 +70,10 @@ body.dark.christmas-theme:not(.vice-city-theme) {
   --christmas-section-surface: #1c2b27;
   --christmas-section-head: #2b382e;
   --christmas-section-border: #5a604b;
+  --christmas-detail-a: #cf7282;
+  --christmas-detail-b: #66aa7d;
+  --christmas-detail-c: #d1ac68;
   --christmas-glow-border: #b89455;
-  --christmas-glow: rgba(210, 171, 99, .18);
   --christmas-menu-active: #f0d397;
   --christmas-menu-active-bg: #493937;
   --christmas-menu-hover-bg: #344439;
@@ -92,8 +96,10 @@ body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="silent-night"
   --christmas-section-surface: #fbfaff;
   --christmas-section-head: #e8eafb;
   --christmas-section-border: #c9cee5;
+  --christmas-detail-a: #465f98;
+  --christmas-detail-b: #785387;
+  --christmas-detail-c: #aa893f;
   --christmas-glow-border: #7182b1;
-  --christmas-glow: rgba(82, 102, 163, .16);
   --btn-public-1: #354b7a;
   --btn-public-2: #26375d;
   --btn-private-1: #70527e;
@@ -110,8 +116,10 @@ body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="silent-n
   --christmas-section-surface: #182036;
   --christmas-section-head: #252e4b;
   --christmas-section-border: #465573;
+  --christmas-detail-a: #8ba9e0;
+  --christmas-detail-b: #b995d0;
+  --christmas-detail-c: #e0c58b;
   --christmas-glow-border: #889dd2;
-  --christmas-glow: rgba(128, 151, 211, .2);
   --btn-public-1: #405b8a;
   --btn-public-2: #2c416a;
   --btn-private-1: #795b88;
@@ -126,8 +134,10 @@ body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="winter"] {
   --christmas-section-surface: #fcfeff;
   --christmas-section-head: #e0edf4;
   --christmas-section-border: #b5d0db;
+  --christmas-detail-a: #3b7498;
+  --christmas-detail-b: #4a8b87;
+  --christmas-detail-c: #718b9a;
   --christmas-glow-border: #78a9bd;
-  --christmas-glow: rgba(76, 145, 174, .16);
   --btn-public-1: #356b8d;
   --btn-public-2: #24536f;
   --btn-private-1: #53677a;
@@ -144,8 +154,10 @@ body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="winter"]
   --christmas-section-surface: #152837;
   --christmas-section-head: #203c4e;
   --christmas-section-border: #3d6477;
+  --christmas-detail-a: #81b9db;
+  --christmas-detail-b: #82c8c2;
+  --christmas-detail-c: #b4ccd9;
   --christmas-glow-border: #7cb5ce;
-  --christmas-glow: rgba(98, 172, 205, .2);
   --btn-public-1: #397395;
   --btn-public-2: #285a78;
   --btn-private-1: #5a7082;
@@ -160,8 +172,10 @@ body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="chocolate"] {
   --christmas-section-surface: #fff9f3;
   --christmas-section-head: #eee0d3;
   --christmas-section-border: #d1b69e;
+  --christmas-detail-a: #76503b;
+  --christmas-detail-b: #a06e33;
+  --christmas-detail-c: #a3474b;
   --christmas-glow-border: #a87d56;
-  --christmas-glow: rgba(147, 93, 48, .17);
   --btn-public-1: #754633;
   --btn-public-2: #563225;
   --btn-private-1: #6e5942;
@@ -178,8 +192,10 @@ body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="chocolat
   --christmas-section-surface: #291f1b;
   --christmas-section-head: #3c2c25;
   --christmas-section-border: #71503d;
+  --christmas-detail-a: #c7926d;
+  --christmas-detail-b: #e0b16d;
+  --christmas-detail-c: #d37c81;
   --christmas-glow-border: #b88558;
-  --christmas-glow: rgba(176, 120, 72, .2);
   --btn-public-1: #83503b;
   --btn-public-2: #623a2b;
   --btn-private-1: #78634a;
@@ -194,8 +210,10 @@ body.christmas-theme:not(.vice-city-theme)[data-christmas-palette="christmas-tre
   --christmas-section-surface: #fcfdf7;
   --christmas-section-head: #e7eedb;
   --christmas-section-border: #b7c59e;
+  --christmas-detail-a: #29664a;
+  --christmas-detail-b: #69813c;
+  --christmas-detail-c: #b48a36;
   --christmas-glow-border: #9a8a49;
-  --christmas-glow: rgba(126, 133, 58, .17);
   --btn-public-1: #236347;
   --btn-public-2: #164a35;
   --btn-private-1: #536b30;
@@ -212,8 +230,10 @@ body.dark.christmas-theme:not(.vice-city-theme)[data-christmas-palette="christma
   --christmas-section-surface: #16251b;
   --christmas-section-head: #293c2a;
   --christmas-section-border: #4c673e;
+  --christmas-detail-a: #66b38a;
+  --christmas-detail-b: #a1b875;
+  --christmas-detail-c: #dfbc72;
   --christmas-glow-border: #b4a25f;
-  --christmas-glow: rgba(170, 159, 78, .2);
   --btn-public-1: #2b7250;
   --btn-public-2: #1b563b;
   --btn-private-1: #5f7739;
@@ -231,13 +251,25 @@ body.christmas-theme:not(.vice-city-theme) #topbar {
   border-bottom-color: color-mix(in srgb, #be9953 55%, var(--border));
 }
 
+body.christmas-theme:not(.vice-city-theme) #sections > .section-wrap {
+  --christmas-section-detail: var(--christmas-detail-a);
+}
+
+body.christmas-theme:not(.vice-city-theme) #sections > .section-wrap:nth-child(3n + 2) {
+  --christmas-section-detail: var(--christmas-detail-b);
+}
+
+body.christmas-theme:not(.vice-city-theme) #sections > .section-wrap:nth-child(3n) {
+  --christmas-section-detail: var(--christmas-detail-c);
+}
+
 body.christmas-theme:not(.vice-city-theme) .section-head {
   position: relative;
   background-color: var(--christmas-section-head);
   border-bottom-color: var(--christmas-section-border);
   background-image: linear-gradient(100deg,
-    color-mix(in srgb, var(--btn-default-1) 17%, transparent),
-    color-mix(in srgb, var(--btn-private-1) 7%, transparent) 52%,
+    color-mix(in srgb, var(--christmas-section-detail) 16%, transparent),
+    color-mix(in srgb, var(--christmas-section-detail) 6%, transparent) 52%,
     transparent 75%);
 }
 
@@ -247,9 +279,8 @@ body.christmas-theme:not(.vice-city-theme) .section-head::before {
   inset: 0 auto 0 0;
   width: 4px;
   background: linear-gradient(180deg,
-    var(--btn-public-1),
-    var(--btn-private-1) 55%,
-    var(--btn-default-1));
+    var(--christmas-section-detail),
+    color-mix(in srgb, var(--christmas-section-detail) 58%, var(--christmas-detail-c)));
 }
 
 body.christmas-theme:not(.vice-city-theme) .section-wrap {
@@ -264,11 +295,29 @@ body.christmas-theme:not(.vice-city-theme) .section-head .section-custom-icon:no
 
 body.christmas-theme:not(.vice-city-theme) .section-head .section-count {
   color: var(--christmas-section-ink);
-  background: var(--christmas-section-badge);
+  background: color-mix(in srgb, var(--christmas-section-detail) 20%, var(--christmas-section-badge));
 }
 
 body.christmas-theme:not(.vice-city-theme) .section-head .section-collapse-btn {
   color: var(--christmas-section-muted);
+}
+
+body.christmas-theme:not(.vice-city-theme) .section-head .section-add-btn {
+  color: var(--christmas-section-detail);
+}
+
+body.christmas-theme:not(.vice-city-theme) .section-head :is(.section-add-btn, .section-sort-btn):hover,
+body.christmas-theme:not(.vice-city-theme) .section-head .section-sort-btn.active {
+  color: var(--christmas-section-detail);
+  background: color-mix(in srgb, var(--christmas-section-detail) 15%, transparent);
+}
+
+body.christmas-theme:not(.vice-city-theme) .section-head .section-sort-btn {
+  color: var(--christmas-section-muted);
+}
+
+body.christmas-theme:not(.vice-city-theme) .section-head .section-sort-btn:focus-visible {
+  outline-color: var(--christmas-section-detail);
 }
 
 body.christmas-theme:not(.vice-city-theme):not(.shift-locked) .section-wrap {
@@ -276,19 +325,38 @@ body.christmas-theme:not(.vice-city-theme):not(.shift-locked) .section-wrap {
 }
 
 body.christmas-theme:not(.vice-city-theme):not(.shift-locked) .section-wrap:has(:focus-visible) {
-  border-color: var(--christmas-glow-border);
-  box-shadow: 0 2px 8px var(--shadow), 0 0 12px var(--christmas-glow);
+  border-color: color-mix(in srgb, var(--christmas-section-detail) 55%, var(--christmas-glow-border));
+  box-shadow: 0 2px 8px var(--shadow), 0 0 12px color-mix(in srgb, var(--christmas-section-detail) 26%, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) {
   body.christmas-theme:not(.vice-city-theme):not(.shift-locked) .section-wrap:hover {
-    border-color: var(--christmas-glow-border);
-    box-shadow: 0 2px 8px var(--shadow), 0 0 12px var(--christmas-glow);
+    border-color: color-mix(in srgb, var(--christmas-section-detail) 55%, var(--christmas-glow-border));
+    box-shadow: 0 2px 8px var(--shadow), 0 0 12px color-mix(in srgb, var(--christmas-section-detail) 26%, transparent);
   }
 }
 
+body.christmas-theme:not(.vice-city-theme) #addSectionBtn {
+  color: var(--christmas-section-ink);
+  background: color-mix(in srgb, var(--christmas-detail-b) 9%, var(--christmas-section-surface));
+  border-color: color-mix(in srgb, var(--christmas-detail-c) 60%, var(--christmas-section-border));
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+body.christmas-theme:not(.vice-city-theme) #addSectionBtn:hover,
+body.christmas-theme:not(.vice-city-theme) #addSectionBtn:focus-visible {
+  background: color-mix(in srgb, var(--christmas-detail-b) 16%, var(--christmas-section-surface));
+  border-color: var(--christmas-detail-c);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--christmas-detail-c) 24%, transparent);
+}
+
+body.christmas-theme:not(.vice-city-theme) #addSectionBtn:focus-visible {
+  outline: 2px solid var(--christmas-detail-c);
+  outline-offset: 3px;
+}
+
 body.christmas-theme:not(.vice-city-theme) .section-head :is(.section-collapse-btn, .section-add-btn, .section-rename-btn, .section-del-btn, .section-move-controls button):focus-visible {
-  outline: 2px solid var(--christmas-menu-focus);
+  outline: 2px solid var(--christmas-section-detail);
   outline-offset: 2px;
 }
 
@@ -356,6 +424,7 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
 
 @media (prefers-reduced-motion: reduce) {
   body.christmas-theme:not(.vice-city-theme):not(.shift-locked) .section-wrap { transition: none; }
+  body.christmas-theme:not(.vice-city-theme) #addSectionBtn { transition: none; }
   body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before { display: none; }
 }
 

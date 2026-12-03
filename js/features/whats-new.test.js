@@ -11,10 +11,12 @@ test('novidades mostram apenas busca avançada e Natal, com ativação no horár
   let now = start - 1;
   let modal = null;
   let html = '';
+  let christmasActive = false;
   const updates = new Map([['seenVersion', '1.10.2']]);
   const document = {
     getElementById(id) { return id === 'whatsNewModal' ? modal : null; },
     body: {
+      classList: { contains: name => name === 'christmas-theme' && christmasActive },
       insertAdjacentHTML(_position, value) {
         html = value;
         modal = {
@@ -42,6 +44,11 @@ test('novidades mostram apenas busca avançada e Natal, com ativação no horár
   context.ensureWhatsNewModal();
   assert.match(html, /ative agora/);
   assert.equal(context.hasSeenWhatsNew(), false);
+  christmasActive = true;
+  context.ensureWhatsNewModal();
+  assert.match(html, /Você já está usando o tema/);
+  assert.doesNotMatch(html, /ative agora/);
+  updates.set('seenVersion', '1.10.3');
   updates.set('seenChristmasTheme', true);
   assert.equal(context.hasSeenWhatsNew(), true);
 });

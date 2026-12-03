@@ -2,7 +2,7 @@
 // Novidades da versão — conteúdo dinâmico e controle de leitura
 // ==========================================================
 
-const WHATS_NEW_VERSION = '1.10.2';
+const WHATS_NEW_VERSION = '1.10.3';
 const WHATS_NEW_CHRISTMAS_START = Date.parse('2026-11-30T13:00:00-03:00');
 const WHATS_NEW_CHRISTMAS_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
   new URLSearchParams(window.location.search).get('christmas-preview') === '1';
@@ -12,8 +12,10 @@ const WHATS_NEW_ITEMS = [
     type: 'Novo',
     status: 'new',
     title: 'Tema de Natal',
-    description: available => available
-      ? 'O Natal chega com estilos de cores e uma neve discreta. Ative em Configurações ou <button class="whats-new-search-hint" type="button" onclick="toggleChristmasTheme(); closeModal(\'whatsNewModal\')">ative agora</button>.'
+    description: (available, active) => available
+      ? active
+        ? 'O Natal traz cinco estilos, detalhes de cor nas seções e uma neve discreta. Você já está usando o tema; escolha o estilo em Configurações.'
+        : 'O Natal traz cinco estilos, detalhes de cor nas seções e uma neve discreta. Ative em Configurações ou <button class="whats-new-search-hint" type="button" onclick="if (!document.body.classList.contains(\'christmas-theme\')) toggleChristmasTheme(); closeModal(\'whatsNewModal\')">ative agora</button>.'
       : 'O azul do Blû encontra verde, dourado e uma neve discreta. Disponível em 30/11 às 13h, horário de Brasília.'
   },
   {
@@ -54,13 +56,15 @@ function ensureWhatsNewModal() {
   const existing = document.getElementById('whatsNewModal');
   const now = Date.now();
   const christmasAvailable = WHATS_NEW_CHRISTMAS_PREVIEW || now >= WHATS_NEW_CHRISTMAS_START;
-  if (existing?.dataset.christmasAvailable === String(christmasAvailable)) return existing;
+  const christmasActive = document.body.classList?.contains('christmas-theme') || false;
+  const christmasState = `${christmasAvailable}:${christmasActive}`;
+  if (existing?.dataset.christmasState === christmasState) return existing;
   existing?.remove();
 
   const items = WHATS_NEW_ITEMS.map(item => `
     <article class="whats-new-item">
       <span class="whats-new-icon" aria-hidden="true">${item.icon}</span>
-      <div><span class="custom-import-status ${item.status}">${item.type}</span><h3>${item.title}</h3><p>${typeof item.description === 'function' ? item.description(christmasAvailable) : item.description}</p></div>
+      <div><span class="custom-import-status ${item.status}">${item.type}</span><h3>${item.title}</h3><p>${typeof item.description === 'function' ? item.description(christmasAvailable, christmasActive) : item.description}</p></div>
     </article>
   `).join('');
 
@@ -79,7 +83,7 @@ function ensureWhatsNewModal() {
   `);
 
   const modal = document.getElementById('whatsNewModal');
-  modal.dataset.christmasAvailable = String(christmasAvailable);
+  modal.dataset.christmasState = christmasState;
   modal.addEventListener('click', event => {
     if (event.target === modal) closeModal('whatsNewModal');
   });

@@ -78,7 +78,9 @@ O menu Configurações oferece os estilos Clássico, Noite Feliz, Inverno, Choco
 Árvore de Natal. A escolha fica em `blu:settings["christmasPalette"]` e muda o
 fundo da página, as cores de visibilidade dos botões e a paleta das seções nos
 modos claro e escuro. O menu mantém o visual natalino e as cores personalizadas
-dos botões permanecem intactas.
+dos botões permanecem intactas. Três cores de detalhe se alternam nas seções e
+aparecem na linha lateral, no contador, nas ações do cabeçalho e no hover; o
+botão Nova Seção acompanha a paleta escolhida.
 
 A neve discreta começa ao ativar o tema e permanece por dois minutos, mesmo
 durante interações. Depois, pode reaparecer após dois minutos de inatividade;
