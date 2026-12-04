@@ -395,7 +395,72 @@ body.christmas-theme:not(.vice-city-theme) :is(.btn-del, .section-del-btn) {
   }
 }
 
+/* Session-only lights turn on after successful button copies. */
+.christmas-tree-decoration {
+  position: fixed;
+  right: 22px;
+  bottom: 20px;
+  z-index: 5;
+  width: 76px;
+  pointer-events: none;
+  opacity: .88;
+  filter: drop-shadow(0 3px 7px rgba(0, 0, 0, .22));
+}
+
+.christmas-tree-decoration svg { display: block; width: 100%; height: auto; }
+.christmas-tree-trunk { fill: #795734; }
+.christmas-tree-shape { fill: #236b4a; stroke: #b69c57; stroke-width: 1.5; }
+.christmas-tree-branch { fill: none; stroke: #4b9a68; stroke-width: 2; opacity: .65; }
+.christmas-tree-star { fill: #a69566; opacity: .65; transition: fill 240ms ease, opacity 240ms ease; }
+.christmas-tree-decoration.is-complete .christmas-tree-star {
+  fill: #ffd978;
+  opacity: 1;
+  filter: drop-shadow(0 0 4px #ffd978);
+}
+.christmas-tree-light {
+  fill: #8d9f8d;
+  opacity: .48;
+  transition: fill 240ms ease, opacity 240ms ease;
+}
+.christmas-tree-light.is-lit {
+  fill: #ffe095;
+  opacity: 1;
+  filter: drop-shadow(0 0 3px #ffe095);
+}
+.christmas-tree-light:nth-of-type(3n + 2).is-lit {
+  fill: #ff979c;
+  filter: drop-shadow(0 0 3px #ff979c);
+}
+.christmas-tree-light:nth-of-type(3n).is-lit {
+  fill: #a1deef;
+  filter: drop-shadow(0 0 3px #a1deef);
+}
+body.edit-mode .christmas-tree-decoration { display: none; }
+
+@media (max-width: 600px) {
+  .christmas-tree-decoration { right: 12px; bottom: 14px; width: 58px; }
+}
+
 /* Tiny drifting dots pass through pointer input. */
+.christmas-blizzard {
+  position: fixed;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 48px);
+  z-index: 400;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 3s ease-in;
+}
+.christmas-blizzard.is-visible { opacity: .96; }
+.christmas-blizzard.is-clearing {
+  opacity: 0;
+  transition: opacity 120s linear;
+}
+
 body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   content: '';
   position: fixed;
@@ -425,7 +490,9 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
 @media (prefers-reduced-motion: reduce) {
   body.christmas-theme:not(.vice-city-theme):not(.shift-locked) .section-wrap { transition: none; }
   body.christmas-theme:not(.vice-city-theme) #addSectionBtn { transition: none; }
+  .christmas-tree-light, .christmas-tree-star { transition: none; }
   body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before { display: none; }
+  .christmas-blizzard { display: none; }
 }
 
 @media (forced-colors: active) {
@@ -434,4 +501,5 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
     box-shadow: none;
   }
   body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before { display: none; }
+  .christmas-blizzard { display: none; }
 }

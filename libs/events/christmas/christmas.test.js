@@ -28,6 +28,42 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   });
   const favicon = makeAsset('href', 'assets/icons/blu.svg');
   const aboutLogo = makeAsset('src', 'assets/icons/icon-192.png');
+  let tree = null;
+  let blizzard = null;
+  const makeBlizzard = () => {
+    const states = new Set();
+    const context = {
+      scratches: 0,
+      setTransform() {}, fillRect() { if (this.globalCompositeOperation === 'destination-out') this.scratches++; },
+      createRadialGradient() { return { addColorStop() {} }; }
+    };
+    return {
+      width: 0, height: 0, context,
+      setAttribute() {}, getContext: () => context,
+      classList: { add: name => states.add(name), contains: name => states.has(name) },
+      remove() { blizzard = null; }
+    };
+  };
+  const makeTree = () => {
+    const classes = new Set();
+    const lights = Array.from({ length: 8 }, () => {
+      const states = new Set();
+      return { classList: {
+        toggle(name, enabled) { if (enabled) states.add(name); else states.delete(name); },
+        contains: name => states.has(name)
+      } };
+    });
+    return {
+      id: '', className: '', innerHTML: '', lights,
+      setAttribute() {},
+      classList: {
+        toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); },
+        contains: name => classes.has(name)
+      },
+      querySelectorAll: () => lights,
+      remove() { tree = null; }
+    };
+  };
   let timerId = 0;
   const context = {
     Date: { now: () => now, parse: Date.parse }, URLSearchParams,
@@ -36,23 +72,28 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     clearTimeout(id) { timers.delete(id); },
     document: {
       visibilityState: 'visible',
-      body: { dataset: {}, classList: { add: name => classes.add(name), toggle(name, enabled) {
+      body: { dataset: {}, appendChild(element) { if (element === blizzard) return; tree = element; }, classList: { add: name => classes.add(name), toggle(name, enabled) {
         if (enabled) classes.add(name);
         else classes.delete(name);
       }, contains: name => classes.has(name) } },
       getElementById: id => ({ christmasThemeBtn: button, christmasPaletteRow: paletteRow,
-        christmasPaletteSelect: paletteSelect, bluFavicon: favicon, aboutBluLogo: aboutLogo })[id] || null,
+        christmasPaletteSelect: paletteSelect, bluFavicon: favicon, aboutBluLogo: aboutLogo,
+        christmasTree: tree })[id] || null,
+      createElement: name => name === 'canvas' ? (blizzard = makeBlizzard()) : makeTree(),
       addEventListener(name, fn) { listeners.set(`document:${name}`, fn); }
     },
     window: {
-      location: { hostname, search },
+      location: { hostname, search }, innerWidth: 1200, innerHeight: 800, devicePixelRatio: 1,
       matchMedia: () => ({ matches: reducedMotion, addEventListener() {} }),
       addEventListener(name, fn) { listeners.set(`window:${name}`, fn); }
-    }
+    },
+    requestAnimationFrame: fn => fn()
   };
   vm.runInNewContext(source, context);
   context.window.initChristmasTheme();
   return { classes, settings, timers, button, paletteRow, paletteSelect, favicon, aboutLogo,
+    tree: () => tree,
+    blizzard: () => blizzard,
     context, setTime(value) { now = value; },
     emit(name, event) { listeners.get(name)(event); },
     runTimer(ms) {
@@ -132,6 +173,25 @@ test('o seletor do menu oferece a paleta Árvore de Natal', () => {
   assert.match(html, /const palettes = \[[^\]]*'christmas-tree'\]/);
 });
 
+test('árvore acende uma luz por cópia somente no estilo escolhido e reinicia após F5', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'classic' });
+  state.emit('document:blu:button-copied');
+  assert.equal(state.tree(), null);
+  state.context.window.setChristmasPalette('christmas-tree');
+  assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 0);
+  for (let index = 0; index < 10; index++) state.emit('document:blu:button-copied');
+  assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 8);
+  assert.equal(state.tree().classList.contains('is-complete'), true);
+  state.context.window.setChristmasPalette('winter');
+  assert.equal(state.tree(), null);
+  state.context.window.setChristmasPalette('christmas-tree');
+  assert.equal(state.tree().classList.contains('is-complete'), true);
+  state.context.window.toggleChristmasTheme();
+  assert.equal(state.tree(), null);
+  const reloaded = setup({ now: start, saved: 'on', palette: 'christmas-tree' });
+  assert.equal(reloaded.tree().lights.filter(light => light.classList.contains('is-lit')).length, 0);
+});
+
 test('neve começa ao ativar, dura dois minutos e depois segue a inatividade', () => {
   const state = setup({ now: start, saved: 'on' });
   assert.equal(state.classes.has('christmas-snowing'), true);
@@ -168,4 +228,55 @@ test('movimento reduzido e aba oculta impedem a neve', () => {
   hidden.emit('document:visibilitychange');
   hidden.runTimer(2 * 60 * 1000);
   assert.equal(hidden.classes.has('christmas-snowing'), true);
+});
+
+test('nevasca surge após 20 minutos contínuos, mouse abre trilhas e interação limpa em dois minutos', () => {
+  const state = setup({ now: start, saved: 'on' });
+  state.runTimer(2 * 60 * 1000);
+  state.runTimer(2 * 60 * 1000);
+  state.runTimer(20 * 60 * 1000);
+  assert.equal(state.blizzard().classList.contains('is-visible'), true);
+  assert.equal(state.blizzard().height, 752);
+  state.emit('document:pointermove', { type: 'pointermove', pointerType: 'mouse', clientX: 400, clientY: 300 });
+  assert.equal(state.blizzard().context.scratches, 1);
+  assert.equal(state.blizzard().classList.contains('is-clearing'), true);
+  state.emit('document:pointermove', { type: 'pointermove', pointerType: 'mouse', clientX: 420, clientY: 310 });
+  assert.equal(state.blizzard().context.scratches, 2);
+  assert.equal(state.timers.size, 1);
+  state.runTimer(2 * 60 * 1000);
+  assert.equal(state.blizzard(), null);
+  assert.equal(state.classes.has('christmas-snowing'), false);
+});
+
+test('nevasca pendente e ativa são removidas ao ocultar a aba ou desligar o tema', () => {
+  const state = setup({ now: start, saved: 'on' });
+  state.runTimer(2 * 60 * 1000);
+  state.runTimer(2 * 60 * 1000);
+  state.context.document.visibilityState = 'hidden';
+  state.emit('document:visibilitychange');
+  assert.equal(state.timers.size, 0);
+  state.context.document.visibilityState = 'visible';
+  state.emit('document:visibilitychange');
+  state.runTimer(2 * 60 * 1000);
+  state.runTimer(20 * 60 * 1000);
+  assert.ok(state.blizzard());
+  state.context.window.toggleChristmasTheme();
+  assert.equal(state.blizzard(), null);
+  assert.equal(state.timers.size, 0);
+});
+
+test('atalho nevasca=true antecipa a nevasca somente em localhost com Natal ativo', () => {
+  const local = setup({ now: start, hostname: 'localhost', search: '?nevasca=true', saved: 'on' });
+  local.runTimer(1000);
+  assert.ok(local.blizzard());
+  assert.equal(local.timers.size, 0);
+  local.emit('document:pointermove', { type: 'pointermove', pointerType: 'mouse', clientX: 300, clientY: 200 });
+  local.runTimer(2 * 60 * 1000);
+  assert.equal(local.blizzard(), null);
+
+  const inactive = setup({ now: start, hostname: 'localhost', search: '?nevasca=true' });
+  assert.equal(inactive.blizzard(), null);
+  assert.equal(inactive.timers.size, 0);
+  const publicPage = setup({ now: start, search: '?nevasca=true', saved: 'on' });
+  assert.equal([...publicPage.timers.values()].some(timer => timer.ms === 1000), false);
 });

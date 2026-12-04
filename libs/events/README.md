@@ -81,12 +81,23 @@ modos claro e escuro. O menu mantém o visual natalino e as cores personalizadas
 dos botões permanecem intactas. Três cores de detalhe se alternam nas seções e
 aparecem na linha lateral, no contador, nas ações do cabeçalho e no hover; o
 botão Nova Seção acompanha a paleta escolhida.
+No estilo Árvore de Natal, cada cópia bem-sucedida de um botão acende uma das
+oito luzes de uma pequena árvore. O progresso é visual e dura apenas até
+recarregar a página; trocar de estilo oculta a árvore sem perder as luzes já
+acesas nesta sessão.
 
 A neve discreta começa ao ativar o tema e permanece por dois minutos, mesmo
 durante interações. Depois, pode reaparecer após dois minutos de inatividade;
 uma interação a encerra após um minuto. Desativar o tema remove a neve e os
 temporizadores imediatamente. A neve não aparece em abas ocultas nem com
 movimento reduzido.
+Após 20 minutos de neve contínua sem interação, uma nevasca cobre a área abaixo
+da barra superior. O mouse abre trilhas na neve; após a primeira interação, a
+camada desaparece gradualmente em dois minutos. Ocultar a aba ou desligar o
+tema remove a nevasca imediatamente.
+Para testar a nevasca em um segundo com o tema de Natal ativo, use
+`/?nevasca=true` em localhost. O atalho não funciona em produção.
+
 Para testar antes da data, abra
 `/?christmas-preview=1` em localhost: a página simula o Vice City encerrado sem
 alterar sua preferência salva e libera o botão de Natal apenas nessa prévia local.

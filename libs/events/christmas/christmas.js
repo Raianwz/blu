@@ -4,18 +4,77 @@
   const CHRISTMAS_LOGO = 'libs/events/christmas/icons/blu-christmas.svg';
   const PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
     new URLSearchParams(window.location.search).get('christmas-preview') === '1';
+  const BLIZZARD_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+    new URLSearchParams(window.location.search).get('nevasca') === 'true';
   const NEXT_SNOW_DELAY = 2 * 60 * 1000;
   const FIRST_SNOW_DURATION = 2 * 60 * 1000;
   const SNOW_STOP_DELAY = 60 * 1000;
+  const BLIZZARD_DELAY = 20 * 60 * 1000;
+  const BLIZZARD_CLEAR_DELAY = 2 * 60 * 1000;
+  const TREE_LIGHT_COUNT = 8;
   const PALETTES = ['classic', 'silent-night', 'winter', 'chocolate', 'christmas-tree'];
   let startTimer = null;
   let snowTimer = null;
   let snowStopTimer = null;
   let firstSnowTimer = null;
+  let blizzardTimer = null;
+  let blizzardClearTimer = null;
+  let blizzardCanvas = null;
+  let blizzardClearing = false;
   let snowReady = false;
   let snowShownOnce = false;
   let snowing = false;
   let firstSnowing = false;
+  let treeLightsOn = 0;
+
+  const TREE_MARKUP = `
+    <svg viewBox="0 0 96 116" aria-hidden="true" focusable="false">
+      <path class="christmas-tree-trunk" d="M40 91h16v17H40z"/>
+      <path class="christmas-tree-shape" d="M48 17 24 54h9L16 91h64L63 54h9z"/>
+      <path class="christmas-tree-branch" d="M33 54h30M25 75h46"/>
+      <path class="christmas-tree-star" d="m48 4 3.3 7 7.7 1-5.6 5.2 1.5 7.5L48 21l-6.9 3.7 1.5-7.5L37 12l7.7-1z"/>
+      <circle class="christmas-tree-light" cx="48" cy="38" r="3.2"/>
+      <circle class="christmas-tree-light" cx="36" cy="52" r="3.2"/>
+      <circle class="christmas-tree-light" cx="59" cy="53" r="3.2"/>
+      <circle class="christmas-tree-light" cx="30" cy="68" r="3.2"/>
+      <circle class="christmas-tree-light" cx="49" cy="65" r="3.2"/>
+      <circle class="christmas-tree-light" cx="66" cy="71" r="3.2"/>
+      <circle class="christmas-tree-light" cx="37" cy="83" r="3.2"/>
+      <circle class="christmas-tree-light" cx="59" cy="85" r="3.2"/>
+    </svg>`;
+
+  function updateTreeLights(tree) {
+    tree.querySelectorAll('.christmas-tree-light').forEach((light, index) => {
+      light.classList.toggle('is-lit', index < treeLightsOn);
+    });
+    tree.classList.toggle('is-complete', treeLightsOn === TREE_LIGHT_COUNT);
+  }
+
+  function syncChristmasTree(enabled, palette) {
+    let tree = document.getElementById('christmasTree');
+    if (!enabled || palette !== 'christmas-tree') {
+      tree?.remove();
+      return;
+    }
+    if (!tree) {
+      tree = document.createElement('div');
+      tree.id = 'christmasTree';
+      tree.className = 'christmas-tree-decoration';
+      tree.setAttribute('aria-hidden', 'true');
+      tree.innerHTML = TREE_MARKUP;
+      document.body.appendChild(tree);
+    }
+    updateTreeLights(tree);
+  }
+
+  function onButtonCopied() {
+    if (!document.body.classList.contains('christmas-theme') ||
+        document.body.dataset.christmasPalette !== 'christmas-tree' ||
+        treeLightsOn === TREE_LIGHT_COUNT) return;
+    treeLightsOn++;
+    const tree = document.getElementById('christmasTree');
+    if (tree) updateTreeLights(tree);
+  }
 
   function canSnow() {
     return document.body.classList.contains('christmas-theme') &&
@@ -23,15 +82,88 @@
       !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   }
 
+  function removeBlizzard() {
+    clearTimeout(blizzardTimer);
+    clearTimeout(blizzardClearTimer);
+    blizzardTimer = blizzardClearTimer = null;
+    blizzardClearing = false;
+    blizzardCanvas?.remove();
+    blizzardCanvas = null;
+  }
+
+  function sizeBlizzard() {
+    if (!blizzardCanvas) return;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    blizzardCanvas.width = Math.ceil(window.innerWidth * scale);
+    blizzardCanvas.height = Math.ceil(Math.max(0, window.innerHeight - 48) * scale);
+    const context = blizzardCanvas.getContext('2d');
+    if (!context) return;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.fillStyle = '#f6faff';
+    context.fillRect(0, 0, window.innerWidth, Math.max(0, window.innerHeight - 48));
+  }
+
+  function startBlizzard() {
+    blizzardTimer = null;
+    if (!canSnow() || !snowing || (firstSnowing && !BLIZZARD_PREVIEW)) return;
+    if (firstSnowing) {
+      clearTimeout(firstSnowTimer);
+      firstSnowTimer = null;
+      firstSnowing = false;
+    }
+    blizzardCanvas = document.createElement('canvas');
+    blizzardCanvas.className = 'christmas-blizzard';
+    blizzardCanvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(blizzardCanvas);
+    sizeBlizzard();
+    requestAnimationFrame(() => blizzardCanvas?.classList.add('is-visible'));
+  }
+
+  function scheduleBlizzard() {
+    clearTimeout(blizzardTimer);
+    blizzardTimer = setTimeout(startBlizzard, BLIZZARD_PREVIEW ? 1000 : BLIZZARD_DELAY);
+  }
+
+  function scratchBlizzard(event) {
+    if (!blizzardCanvas || event.pointerType === 'touch' || event.clientY < 48) return;
+    const context = blizzardCanvas.getContext('2d');
+    if (!context) return;
+    const x = event.clientX;
+    const y = event.clientY - 48;
+    const fade = context.createRadialGradient(x, y, 8, x, y, 52);
+    fade.addColorStop(0, 'rgba(0, 0, 0, 0.82)');
+    fade.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    context.globalCompositeOperation = 'destination-out';
+    context.fillStyle = fade;
+    context.fillRect(x - 52, y - 52, 104, 104);
+    context.globalCompositeOperation = 'source-over';
+  }
+
+  function beginBlizzardClear() {
+    if (!blizzardCanvas || blizzardClearing) return;
+    blizzardClearing = true;
+    blizzardCanvas.classList.add('is-clearing');
+    clearTimeout(snowStopTimer);
+    snowStopTimer = null;
+    blizzardClearTimer = setTimeout(() => {
+      blizzardClearTimer = null;
+      hideSnow();
+      if (canSnow()) scheduleSnow(NEXT_SNOW_DELAY);
+    }, BLIZZARD_CLEAR_DELAY);
+  }
+
   function hideSnow() {
     snowing = false;
     document.body.classList.toggle('christmas-snowing', false);
+    removeBlizzard();
   }
 
   function clearSnowTimers() {
     clearTimeout(snowTimer);
     clearTimeout(snowStopTimer);
     clearTimeout(firstSnowTimer);
+    clearTimeout(blizzardTimer);
+    clearTimeout(blizzardClearTimer);
     snowTimer = snowStopTimer = firstSnowTimer = null;
     firstSnowing = false;
   }
@@ -44,6 +176,7 @@
       snowShownOnce = true;
       snowing = true;
       document.body.classList.toggle('christmas-snowing', true);
+      scheduleBlizzard();
     }, delay);
   }
 
@@ -58,6 +191,12 @@
     if (snowReady) return;
     snowReady = true;
     if (snowShownOnce) {
+      if (BLIZZARD_PREVIEW) {
+        snowing = true;
+        document.body.classList.add('christmas-snowing');
+        scheduleBlizzard();
+        return;
+      }
       scheduleSnow(NEXT_SNOW_DELAY);
       return;
     }
@@ -70,11 +209,18 @@
       hideSnow();
       if (canSnow()) scheduleSnow(NEXT_SNOW_DELAY);
     }, FIRST_SNOW_DURATION);
+    if (BLIZZARD_PREVIEW) scheduleBlizzard();
   }
 
-  function onInteraction() {
+  function onInteraction(event) {
     if (!canSnow()) return;
     if (firstSnowing) return;
+    if (blizzardCanvas) {
+      if (event.type === 'pointermove') scratchBlizzard(event);
+      beginBlizzardClear();
+      return;
+    }
+    if (snowing) scheduleBlizzard();
     if (snowing) {
       clearTimeout(snowStopTimer);
       snowStopTimer = setTimeout(() => {
@@ -119,6 +265,7 @@
     if (enabled) document.body.dataset.christmasPalette = palette;
     else delete document.body.dataset.christmasPalette;
     syncBranding(enabled);
+    syncChristmasTree(enabled, palette);
     syncSnow();
     window.updateWhatsNewButtonUI?.();
     if (!PREVIEW && now < START) startTimer = setTimeout(syncChristmasTheme, START - now);
@@ -145,6 +292,8 @@
     });
     document.addEventListener('visibilitychange', syncChristmasTheme);
     document.addEventListener('blu:preferences-reset', syncChristmasTheme);
+    document.addEventListener('blu:button-copied', onButtonCopied);
+    window.addEventListener('resize', sizeBlizzard);
     ['pointermove', 'pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(name => {
       document.addEventListener(name, onInteraction, { passive: true });
     });

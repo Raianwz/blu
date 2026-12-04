@@ -223,6 +223,7 @@ function recordButtonCopy(buttonId) {
   recordDailyMetric('copied', id);
   persistUserData();
   renderUserDataPanels();
+  document.dispatchEvent(new CustomEvent('blu:button-copied', { detail: { id } }));
 }
 
 function recordUserActivity(type, buttonId = null) {
