@@ -87,7 +87,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
         if (element.id === 'christmasChocolateCup') cup = element;
         else if (element.id === 'christmasStars') stars = element;
         else tree = element;
-      }, classList: { add: name => classes.add(name), toggle(name, enabled) {
+      }, classList: { add: name => classes.add(name), remove: name => classes.delete(name), toggle(name, enabled) {
         if (enabled) classes.add(name);
         else classes.delete(name);
       }, contains: name => classes.has(name) } },
@@ -198,17 +198,45 @@ test('árvore acende uma luz por cópia somente no estilo escolhido e reinicia a
   assert.equal(state.tree(), null);
   state.context.window.setChristmasPalette('christmas-tree');
   assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 0);
-  for (let index = 0; index < 10; index++) state.emit('document:blu:button-copied');
+  assert.equal(state.classes.has('christmas-tree-cursor'), false);
+  for (let index = 0; index < 7; index++) state.emit('document:blu:button-copied');
+  assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 7);
+  assert.equal(state.classes.has('christmas-tree-cursor'), false);
+  state.emit('document:blu:button-copied');
   assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 8);
   assert.equal(state.tree().classList.contains('is-complete'), true);
+  assert.equal(state.classes.has('christmas-tree-cursor'), true);
   state.context.window.setChristmasPalette('winter');
   assert.equal(state.tree(), null);
+  assert.equal(state.classes.has('christmas-tree-cursor'), false);
   state.context.window.setChristmasPalette('christmas-tree');
   assert.equal(state.tree().classList.contains('is-complete'), true);
+  assert.equal(state.classes.has('christmas-tree-cursor'), true);
   state.context.window.toggleChristmasTheme();
   assert.equal(state.tree(), null);
+  assert.equal(state.classes.has('christmas-tree-cursor'), false);
   const reloaded = setup({ now: start, saved: 'on', palette: 'christmas-tree' });
   assert.equal(reloaded.tree().lights.filter(light => light.classList.contains('is-lit')).length, 0);
+});
+
+test('luzes e cursores da árvore se apagam três minutos após a última cópia', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'christmas-tree' });
+  state.emit('document:blu:button-copied');
+  assert.equal(state.classes.has('christmas-tree-cursor'), false);
+  for (let index = 0; index < 7; index++) state.emit('document:blu:button-copied');
+  assert.equal(state.classes.has('christmas-tree-cursor'), true);
+  assert.equal([...state.timers.values()].filter(timer => timer.ms === 3 * 60 * 1000).length, 1);
+  state.runTimer(3 * 60 * 1000);
+  assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 0);
+  assert.equal(state.classes.has('christmas-tree-cursor'), false);
+});
+
+test('arquivos de cursor natalino usados no navegador medem 24 por 24 pixels', () => {
+  for (const file of ['Tree-24.png', 'Glover-24.png']) {
+    const png = fs.readFileSync(path.join(__dirname, 'cursor', file));
+    assert.equal(png.readUInt32BE(16), 24);
+    assert.equal(png.readUInt32BE(20), 24);
+  }
 });
 
 test('neve começa ao ativar, dura dois minutos e depois segue a inatividade', () => {

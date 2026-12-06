@@ -82,9 +82,11 @@ dos botões permanecem intactas. Três cores de detalhe se alternam nas seções
 aparecem na linha lateral, no contador, nas ações do cabeçalho e no hover; o
 botão Nova Seção acompanha a paleta escolhida.
 No estilo Árvore de Natal, cada cópia bem-sucedida de um botão acende uma das
-oito luzes de uma pequena árvore. O progresso é visual e dura apenas até
-recarregar a página; trocar de estilo oculta a árvore sem perder as luzes já
-acesas nesta sessão.
+oito luzes de uma pequena árvore. As luzes ficam acesas por três minutos após
+a última cópia; quando todas acendem, piscam lentamente e ativam os cursores
+Tree e Glover de 24 × 24 px até as luzes apagarem. Trocar de estilo
+oculta a árvore e restaura o cursor normal; ao voltar antes do prazo, as luzes
+continuam acesas. Desligar o tema ou recarregar reinicia a árvore.
 No estilo Noite Feliz, nove estrelas cintilam em ritmos diferentes durante a neve. No estilo Chocolate,
 uma xícara com vapor aparece após cinco minutos sem interação e some quando a
 atividade volta. Ambos os detalhes são apenas visuais e não bloqueiam cliques.

@@ -13,6 +13,7 @@
   const BLIZZARD_CLEAR_DELAY = 3 * 60 * 1000;
   const CHOCOLATE_IDLE_DELAY = 5 * 60 * 1000;
   const TREE_LIGHT_COUNT = 8;
+  const TREE_LIGHT_DURATION = 3 * 60 * 1000;
   const PALETTES = ['classic', 'silent-night', 'winter', 'chocolate', 'christmas-tree'];
   let startTimer = null;
   let snowTimer = null;
@@ -29,6 +30,7 @@
   let firstSnowing = false;
   let lastInteractionAt = null;
   let treeLightsOn = 0;
+  let treeLightsTimer = null;
 
   const TREE_MARKUP = `
     <svg viewBox="0 0 96 116" aria-hidden="true" focusable="false">
@@ -103,10 +105,21 @@
     tree.classList.toggle('is-complete', treeLightsOn === TREE_LIGHT_COUNT);
   }
 
+  function clearTreeLights() {
+    clearTimeout(treeLightsTimer);
+    treeLightsTimer = null;
+    treeLightsOn = 0;
+    document.body.classList.remove('christmas-tree-cursor');
+    const tree = document.getElementById('christmasTree');
+    if (tree) updateTreeLights(tree);
+  }
+
   function syncChristmasTree(enabled, palette) {
     let tree = document.getElementById('christmasTree');
     if (!enabled || palette !== 'christmas-tree') {
       tree?.remove();
+      document.body.classList.remove('christmas-tree-cursor');
+      if (!enabled) clearTreeLights();
       return;
     }
     if (!tree) {
@@ -118,13 +131,17 @@
       document.body.appendChild(tree);
     }
     updateTreeLights(tree);
+    document.body.classList.toggle('christmas-tree-cursor', treeLightsOn === TREE_LIGHT_COUNT);
   }
 
   function onButtonCopied() {
     if (!document.body.classList.contains('christmas-theme') ||
         document.body.dataset.christmasPalette !== 'christmas-tree' ||
-        treeLightsOn === TREE_LIGHT_COUNT) return;
-    treeLightsOn++;
+        !document.getElementById('christmasTree')) return;
+    if (treeLightsOn < TREE_LIGHT_COUNT) treeLightsOn++;
+    clearTimeout(treeLightsTimer);
+    treeLightsTimer = setTimeout(clearTreeLights, TREE_LIGHT_DURATION);
+    document.body.classList.toggle('christmas-tree-cursor', treeLightsOn === TREE_LIGHT_COUNT);
     const tree = document.getElementById('christmasTree');
     if (tree) updateTreeLights(tree);
   }

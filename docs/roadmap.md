@@ -9,8 +9,8 @@ Este documento reúne recursos planejados, polimentos e decisões de produto ain
 - [ ] Experimentar uma versão natalina das aranhas do Halloween: enquanto neva, um ou dois botões visíveis podem ganhar uma camada discreta de geada. Ao acionar o botão, o gelo se quebra ou derrete brevemente e a ação de copiar acontece normalmente. Ao terminar a neve ou desligar o tema, remover toda a geada.
   - Manter o texto, o ícone, as cores personalizadas e o foco de teclado legíveis; não bloquear clique ou toque nem alterar os dados salvos.
   - Evitar botões em edição, pausar na aba oculta e oferecer aparência estática para quem prefere movimento reduzido.
-- [x] Árvore de Natal: a cada botão copiado, acender discretamente uma luz numa pequena árvore que se completa durante a sessão. São oito luzes; o progresso fica só na página atual e recomeça após F5.
-- [ ] Árvore de Natal: ao acender as luzes, experimentar um cursor próprio do estilo quando houver arte disponível.
+- [x] Árvore de Natal: a cada botão copiado, acender discretamente uma luz numa pequena árvore de oito luzes. O progresso é temporário, dura três minutos após a última cópia e recomeça após F5.
+- [x] Árvore de Natal: ao acender todas as luzes, usar os cursores Tree e Glover de 24 px até a árvore apagar; a árvore completa pisca devagar.
 - [x] Noite Feliz: algumas estrelas cintilam no fundo enquanto neva.
 - [x] Chocolate: uma xícara com vapor suave aparece após cinco minutos de inatividade e some ao interagir.
 - [ ] Presente escondido: ocasionalmente exibir um pacote entre as seções que revela uma mensagem curta ou um ícone temporário ao clicar.
