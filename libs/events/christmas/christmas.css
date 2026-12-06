@@ -437,8 +437,80 @@ body.christmas-theme:not(.vice-city-theme) :is(.btn-del, .section-del-btn) {
 }
 body.edit-mode .christmas-tree-decoration { display: none; }
 
+.christmas-chocolate-cup {
+  position: fixed;
+  right: 22px;
+  bottom: 16px;
+  z-index: 5;
+  width: 70px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(25, 12, 7, .25));
+}
+.christmas-chocolate-cup svg { display: block; width: 100%; height: auto; }
+.christmas-cup-rim { fill: #dba977; }
+.christmas-cup-body { fill: #a96143; stroke: #e6bb88; stroke-width: 2; }
+.christmas-cup-handle { fill: none; stroke: #dba977; stroke-width: 6; stroke-linecap: round; }
+.christmas-cup-steam {
+  fill: none;
+  stroke: #f0d4b9;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: .7;
+  animation: christmas-steam 3s ease-in-out infinite;
+}
+.christmas-cup-steam.steam-b { animation-delay: .8s; }
+.christmas-cup-steam.steam-c { animation-delay: 1.6s; }
+@keyframes christmas-steam {
+  50% { opacity: .25; transform: translateY(-5px); }
+}
+body.edit-mode .christmas-chocolate-cup { display: none; }
+
+.christmas-stars {
+  position: fixed;
+  inset: 48px 0 0;
+  z-index: 2;
+  pointer-events: none;
+  color: #74629b;
+}
+body.dark.christmas-theme .christmas-stars { color: #f9e2a4; }
+body.christmas-theme:not(.christmas-snowing) .christmas-stars,
+body.christmas-theme.vice-city-theme .christmas-stars { display: none; }
+.christmas-stars span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px 2px currentColor;
+  opacity: .15;
+  animation: christmas-star-twinkle var(--star-duration, 4s) ease-in-out var(--star-delay, 0s) infinite alternate;
+}
+.christmas-stars span:nth-child(1) { left: 7%; top: 15%; --star-delay: -1s; }
+.christmas-stars span:nth-child(2) { left: 25%; top: 42%; --star-delay: -3s; --star-duration: 5s; }
+.christmas-stars span:nth-child(3) { left: 43%; top: 12%; --star-delay: -2s; --star-duration: 6s; }
+.christmas-stars span:nth-child(4) { left: 73%; top: 22%; --star-delay: -4s; }
+.christmas-stars span:nth-child(5) { left: 91%; top: 56%; --star-delay: -1.8s; --star-duration: 5.5s; }
+.christmas-stars span:nth-child(6) { left: 14%; top: 77%; --star-delay: -3.5s; }
+.christmas-stars span:nth-child(7) { left: 61%; top: 78%; --star-delay: -.5s; --star-duration: 5s; }
+.christmas-stars span:nth-child(8) { left: 83%; top: 39%; --star-delay: -2.7s; }
+.christmas-stars span:nth-child(9) { left: 51%; top: 51%; --star-delay: -4.2s; --star-duration: 6s; }
+.christmas-stars span:nth-child(3n)::before,
+.christmas-stars span:nth-child(3n)::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+  border-radius: 2px;
+}
+.christmas-stars span:nth-child(3n)::before { width: 1px; height: 15px; left: 2px; top: -5px; }
+.christmas-stars span:nth-child(3n)::after { width: 15px; height: 1px; left: -5px; top: 2px; }
+@keyframes christmas-star-twinkle {
+  from { opacity: .12; transform: scale(.75); }
+  to { opacity: .75; transform: scale(1.15); }
+}
+
 @media (max-width: 600px) {
   .christmas-tree-decoration { right: 12px; bottom: 14px; width: 58px; }
+  .christmas-chocolate-cup { right: 12px; bottom: 12px; width: 54px; }
 }
 
 /* Tiny drifting dots pass through pointer input. */
@@ -458,7 +530,7 @@ body.edit-mode .christmas-tree-decoration { display: none; }
 .christmas-blizzard.is-visible { opacity: .96; }
 .christmas-blizzard.is-clearing {
   opacity: 0;
-  transition: opacity 120s linear;
+  transition: opacity 180s linear;
 }
 
 body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
@@ -491,6 +563,8 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   body.christmas-theme:not(.vice-city-theme):not(.shift-locked) .section-wrap { transition: none; }
   body.christmas-theme:not(.vice-city-theme) #addSectionBtn { transition: none; }
   .christmas-tree-light, .christmas-tree-star { transition: none; }
+  .christmas-cup-steam { animation: none; }
+  .christmas-stars { display: none; }
   body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before { display: none; }
   .christmas-blizzard { display: none; }
 }
@@ -502,4 +576,6 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   }
   body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before { display: none; }
   .christmas-blizzard { display: none; }
+  .christmas-chocolate-cup { display: none; }
+  .christmas-stars { display: none; }
 }

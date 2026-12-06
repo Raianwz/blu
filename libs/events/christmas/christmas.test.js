@@ -30,6 +30,8 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   const aboutLogo = makeAsset('src', 'assets/icons/icon-192.png');
   let tree = null;
   let blizzard = null;
+  let cup = null;
+  let stars = null;
   const makeBlizzard = () => {
     const states = new Set();
     const context = {
@@ -64,6 +66,14 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
       remove() { tree = null; }
     };
   };
+  const makeCup = () => ({
+    id: '', className: '', innerHTML: '',
+    setAttribute() {}, remove() { cup = null; }
+  });
+  const makeStars = () => ({
+    id: '', className: '', innerHTML: '',
+    setAttribute() {}, remove() { stars = null; }
+  });
   let timerId = 0;
   const context = {
     Date: { now: () => now, parse: Date.parse }, URLSearchParams,
@@ -72,14 +82,21 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     clearTimeout(id) { timers.delete(id); },
     document: {
       visibilityState: 'visible',
-      body: { dataset: {}, appendChild(element) { if (element === blizzard) return; tree = element; }, classList: { add: name => classes.add(name), toggle(name, enabled) {
+      body: { dataset: {}, appendChild(element) {
+        if (element === blizzard) return;
+        if (element.id === 'christmasChocolateCup') cup = element;
+        else if (element.id === 'christmasStars') stars = element;
+        else tree = element;
+      }, classList: { add: name => classes.add(name), toggle(name, enabled) {
         if (enabled) classes.add(name);
         else classes.delete(name);
       }, contains: name => classes.has(name) } },
       getElementById: id => ({ christmasThemeBtn: button, christmasPaletteRow: paletteRow,
         christmasPaletteSelect: paletteSelect, bluFavicon: favicon, aboutBluLogo: aboutLogo,
-        christmasTree: tree })[id] || null,
-      createElement: name => name === 'canvas' ? (blizzard = makeBlizzard()) : makeTree(),
+        christmasTree: tree, christmasChocolateCup: cup, christmasStars: stars })[id] || null,
+      createElement: name => name === 'canvas' ? (blizzard = makeBlizzard()) :
+        (settings.get('christmasPalette') === 'chocolate' ? makeCup() :
+          settings.get('christmasPalette') === 'silent-night' ? makeStars() : makeTree()),
       addEventListener(name, fn) { listeners.set(`document:${name}`, fn); }
     },
     window: {
@@ -94,6 +111,8 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   return { classes, settings, timers, button, paletteRow, paletteSelect, favicon, aboutLogo,
     tree: () => tree,
     blizzard: () => blizzard,
+    cup: () => cup,
+    stars: () => stars,
     context, setTime(value) { now = value; },
     emit(name, event) { listeners.get(name)(event); },
     runTimer(ms) {
@@ -230,11 +249,14 @@ test('movimento reduzido e aba oculta impedem a neve', () => {
   assert.equal(hidden.classes.has('christmas-snowing'), true);
 });
 
-test('nevasca surge após 20 minutos contínuos, mouse abre trilhas e interação limpa em dois minutos', () => {
+test('nevasca surge após 15 minutos de inatividade, mouse abre trilhas e interação limpa em três minutos', () => {
   const state = setup({ now: start, saved: 'on' });
+  state.setTime(start + 2 * 60 * 1000);
   state.runTimer(2 * 60 * 1000);
+  state.setTime(start + 4 * 60 * 1000);
   state.runTimer(2 * 60 * 1000);
-  state.runTimer(20 * 60 * 1000);
+  state.setTime(start + 15 * 60 * 1000);
+  state.runTimer(11 * 60 * 1000);
   assert.equal(state.blizzard().classList.contains('is-visible'), true);
   assert.equal(state.blizzard().height, 752);
   state.emit('document:pointermove', { type: 'pointermove', pointerType: 'mouse', clientX: 400, clientY: 300 });
@@ -243,13 +265,33 @@ test('nevasca surge após 20 minutos contínuos, mouse abre trilhas e interaçã
   state.emit('document:pointermove', { type: 'pointermove', pointerType: 'mouse', clientX: 420, clientY: 310 });
   assert.equal(state.blizzard().context.scratches, 2);
   assert.equal(state.timers.size, 1);
-  state.runTimer(2 * 60 * 1000);
+  state.runTimer(3 * 60 * 1000);
   assert.equal(state.blizzard(), null);
   assert.equal(state.classes.has('christmas-snowing'), false);
 });
 
+test('uma interação reinicia os quinze minutos de inatividade da nevasca', () => {
+  const state = setup({ now: start, saved: 'on' });
+  state.setTime(start + 2 * 60 * 1000);
+  state.runTimer(2 * 60 * 1000);
+  state.setTime(start + 4 * 60 * 1000);
+  state.runTimer(2 * 60 * 1000);
+  state.setTime(start + 5 * 60 * 1000);
+  state.emit('document:pointermove');
+  state.setTime(start + 6 * 60 * 1000);
+  state.runTimer(60 * 1000);
+  assert.equal(state.blizzard(), null);
+  state.setTime(start + 7 * 60 * 1000);
+  state.runTimer(2 * 60 * 1000);
+  assert.equal([...state.timers.values()].some(timer => timer.ms === 13 * 60 * 1000), true);
+  state.setTime(start + 20 * 60 * 1000);
+  state.runTimer(13 * 60 * 1000);
+  assert.ok(state.blizzard());
+});
+
 test('nevasca pendente e ativa são removidas ao ocultar a aba ou desligar o tema', () => {
   const state = setup({ now: start, saved: 'on' });
+  state.setTime(start + 2 * 60 * 1000);
   state.runTimer(2 * 60 * 1000);
   state.runTimer(2 * 60 * 1000);
   state.context.document.visibilityState = 'hidden';
@@ -257,8 +299,9 @@ test('nevasca pendente e ativa são removidas ao ocultar a aba ou desligar o tem
   assert.equal(state.timers.size, 0);
   state.context.document.visibilityState = 'visible';
   state.emit('document:visibilitychange');
+  state.setTime(start + 4 * 60 * 1000);
   state.runTimer(2 * 60 * 1000);
-  state.runTimer(20 * 60 * 1000);
+  state.runTimer(13 * 60 * 1000);
   assert.ok(state.blizzard());
   state.context.window.toggleChristmasTheme();
   assert.equal(state.blizzard(), null);
@@ -271,7 +314,7 @@ test('atalho nevasca=true antecipa a nevasca somente em localhost com Natal ativ
   assert.ok(local.blizzard());
   assert.equal(local.timers.size, 0);
   local.emit('document:pointermove', { type: 'pointermove', pointerType: 'mouse', clientX: 300, clientY: 200 });
-  local.runTimer(2 * 60 * 1000);
+  local.runTimer(3 * 60 * 1000);
   assert.equal(local.blizzard(), null);
 
   const inactive = setup({ now: start, hostname: 'localhost', search: '?nevasca=true' });
@@ -279,4 +322,29 @@ test('atalho nevasca=true antecipa a nevasca somente em localhost com Natal ativ
   assert.equal(inactive.timers.size, 0);
   const publicPage = setup({ now: start, search: '?nevasca=true', saved: 'on' });
   assert.equal([...publicPage.timers.values()].some(timer => timer.ms === 1000), false);
+});
+
+test('xícara do estilo Chocolate surge após cinco minutos sem uso e some ao interagir ou trocar estilo', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'chocolate' });
+  assert.equal(state.cup(), null);
+  state.runTimer(5 * 60 * 1000);
+  assert.ok(state.cup());
+  state.emit('document:pointermove');
+  assert.equal(state.cup(), null);
+  state.runTimer(5 * 60 * 1000);
+  assert.ok(state.cup());
+  state.context.window.setChristmasPalette('winter');
+  assert.equal(state.cup(), null);
+});
+
+test('Noite Feliz monta nove estrelas apenas no seu estilo e as remove ao desligar', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'silent-night' });
+  assert.equal((state.stars().innerHTML.match(/<span>/g) || []).length, 9);
+  assert.equal(state.classes.has('christmas-snowing'), true);
+  state.context.window.setChristmasPalette('winter');
+  assert.equal(state.stars(), null);
+  state.context.window.setChristmasPalette('silent-night');
+  assert.ok(state.stars());
+  state.context.window.toggleChristmasTheme();
+  assert.equal(state.stars(), null);
 });

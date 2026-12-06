@@ -9,8 +9,9 @@
   const NEXT_SNOW_DELAY = 2 * 60 * 1000;
   const FIRST_SNOW_DURATION = 2 * 60 * 1000;
   const SNOW_STOP_DELAY = 60 * 1000;
-  const BLIZZARD_DELAY = 20 * 60 * 1000;
-  const BLIZZARD_CLEAR_DELAY = 2 * 60 * 1000;
+  const BLIZZARD_DELAY = 15 * 60 * 1000;
+  const BLIZZARD_CLEAR_DELAY = 3 * 60 * 1000;
+  const CHOCOLATE_IDLE_DELAY = 5 * 60 * 1000;
   const TREE_LIGHT_COUNT = 8;
   const PALETTES = ['classic', 'silent-night', 'winter', 'chocolate', 'christmas-tree'];
   let startTimer = null;
@@ -21,10 +22,12 @@
   let blizzardClearTimer = null;
   let blizzardCanvas = null;
   let blizzardClearing = false;
+  let chocolateTimer = null;
   let snowReady = false;
   let snowShownOnce = false;
   let snowing = false;
   let firstSnowing = false;
+  let lastInteractionAt = null;
   let treeLightsOn = 0;
 
   const TREE_MARKUP = `
@@ -42,6 +45,56 @@
       <circle class="christmas-tree-light" cx="37" cy="83" r="3.2"/>
       <circle class="christmas-tree-light" cx="59" cy="85" r="3.2"/>
     </svg>`;
+
+  const CUP_MARKUP = `
+    <svg viewBox="0 0 88 94" aria-hidden="true" focusable="false">
+      <path class="christmas-cup-steam steam-a" d="M31 28c-8-8 8-11 0-20"/>
+      <path class="christmas-cup-steam steam-b" d="M48 28c-8-8 8-11 0-20"/>
+      <path class="christmas-cup-steam steam-c" d="M64 28c-8-8 8-11 0-20"/>
+      <path class="christmas-cup-rim" d="M16 36h54v8H16z"/>
+      <path class="christmas-cup-body" d="M19 42h47v23c0 13-9 21-23 21s-24-8-24-21z"/>
+      <path class="christmas-cup-handle" d="M66 46h8c12 0 11 24-8 24"/>
+    </svg>`;
+
+  function syncSilentNightStars(enabled, palette) {
+    let stars = document.getElementById('christmasStars');
+    if (!enabled || palette !== 'silent-night') {
+      stars?.remove();
+      return;
+    }
+    if (stars) return;
+    stars = document.createElement('div');
+    stars.id = 'christmasStars';
+    stars.className = 'christmas-stars';
+    stars.setAttribute('aria-hidden', 'true');
+    stars.innerHTML = '<span></span>'.repeat(9);
+    document.body.appendChild(stars);
+  }
+
+  function clearChocolate() {
+    clearTimeout(chocolateTimer);
+    chocolateTimer = null;
+    document.getElementById('christmasChocolateCup')?.remove();
+  }
+
+  function scheduleChocolate() {
+    clearChocolate();
+    if (!document.body.classList.contains('christmas-theme') ||
+        document.body.dataset.christmasPalette !== 'chocolate' ||
+        document.visibilityState === 'hidden') return;
+    chocolateTimer = setTimeout(() => {
+      chocolateTimer = null;
+      if (!document.body.classList.contains('christmas-theme') ||
+          document.body.dataset.christmasPalette !== 'chocolate' ||
+          document.visibilityState === 'hidden') return;
+      const cup = document.createElement('div');
+      cup.id = 'christmasChocolateCup';
+      cup.className = 'christmas-chocolate-cup';
+      cup.setAttribute('aria-hidden', 'true');
+      cup.innerHTML = CUP_MARKUP;
+      document.body.appendChild(cup);
+    }, CHOCOLATE_IDLE_DELAY);
+  }
 
   function updateTreeLights(tree) {
     tree.querySelectorAll('.christmas-tree-light').forEach((light, index) => {
@@ -121,7 +174,9 @@
 
   function scheduleBlizzard() {
     clearTimeout(blizzardTimer);
-    blizzardTimer = setTimeout(startBlizzard, BLIZZARD_PREVIEW ? 1000 : BLIZZARD_DELAY);
+    const delay = BLIZZARD_PREVIEW ? 1000 :
+      Math.max(0, BLIZZARD_DELAY - (Date.now() - lastInteractionAt));
+    blizzardTimer = setTimeout(startBlizzard, delay);
   }
 
   function scratchBlizzard(event) {
@@ -185,11 +240,13 @@
       clearSnowTimers();
       hideSnow();
       snowReady = false;
+      lastInteractionAt = null;
       if (!document.body.classList.contains('christmas-theme')) snowShownOnce = false;
       return;
     }
     if (snowReady) return;
     snowReady = true;
+    lastInteractionAt = Date.now();
     if (snowShownOnce) {
       if (BLIZZARD_PREVIEW) {
         snowing = true;
@@ -213,7 +270,9 @@
   }
 
   function onInteraction(event) {
+    if (document.body.dataset.christmasPalette === 'chocolate') scheduleChocolate();
     if (!canSnow()) return;
+    lastInteractionAt = Date.now();
     if (firstSnowing) return;
     if (blizzardCanvas) {
       if (event.type === 'pointermove') scratchBlizzard(event);
@@ -266,6 +325,8 @@
     else delete document.body.dataset.christmasPalette;
     syncBranding(enabled);
     syncChristmasTree(enabled, palette);
+    syncSilentNightStars(enabled, palette);
+    scheduleChocolate();
     syncSnow();
     window.updateWhatsNewButtonUI?.();
     if (!PREVIEW && now < START) startTimer = setTimeout(syncChristmasTheme, START - now);

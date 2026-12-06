@@ -10,12 +10,13 @@ Este documento reúne recursos planejados, polimentos e decisões de produto ain
   - Manter o texto, o ícone, as cores personalizadas e o foco de teclado legíveis; não bloquear clique ou toque nem alterar os dados salvos.
   - Evitar botões em edição, pausar na aba oculta e oferecer aparência estática para quem prefere movimento reduzido.
 - [x] Árvore de Natal: a cada botão copiado, acender discretamente uma luz numa pequena árvore que se completa durante a sessão. São oito luzes; o progresso fica só na página atual e recomeça após F5.
-- [ ] Noite Feliz: fazer algumas estrelas cintilarem no fundo quando a neve começa.
-- [ ] Chocolate: mostrar uma xícara com vapor suave após um período de inatividade.
+- [ ] Árvore de Natal: ao acender as luzes, experimentar um cursor próprio do estilo quando houver arte disponível.
+- [x] Noite Feliz: algumas estrelas cintilam no fundo enquanto neva.
+- [x] Chocolate: uma xícara com vapor suave aparece após cinco minutos de inatividade e some ao interagir.
 - [ ] Presente escondido: ocasionalmente exibir um pacote entre as seções que revela uma mensagem curta ou um ícone temporário ao clicar.
 - [ ] Busca secreta: pesquisar uma frase natalina revela uma surpresa visual.
 
-Essas brincadeiras devem ser discretas, não interromper cópia ou navegação e respeitar movimento reduzido. A árvore que ganha luzes ao copiar é a primeira candidata para implementação.
+Essas brincadeiras devem ser discretas, não interromper cópia ou navegação e respeitar movimento reduzido.
 
 ### Encerramento do Vice City (novembro de 2026)
 

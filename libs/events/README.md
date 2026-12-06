@@ -85,15 +85,18 @@ No estilo Árvore de Natal, cada cópia bem-sucedida de um botão acende uma das
 oito luzes de uma pequena árvore. O progresso é visual e dura apenas até
 recarregar a página; trocar de estilo oculta a árvore sem perder as luzes já
 acesas nesta sessão.
+No estilo Noite Feliz, nove estrelas cintilam em ritmos diferentes durante a neve. No estilo Chocolate,
+uma xícara com vapor aparece após cinco minutos sem interação e some quando a
+atividade volta. Ambos os detalhes são apenas visuais e não bloqueiam cliques.
 
 A neve discreta começa ao ativar o tema e permanece por dois minutos, mesmo
 durante interações. Depois, pode reaparecer após dois minutos de inatividade;
 uma interação a encerra após um minuto. Desativar o tema remove a neve e os
 temporizadores imediatamente. A neve não aparece em abas ocultas nem com
 movimento reduzido.
-Após 20 minutos de neve contínua sem interação, uma nevasca cobre a área abaixo
+Após 15 minutos de inatividade contínua, uma nevasca cobre a área abaixo
 da barra superior. O mouse abre trilhas na neve; após a primeira interação, a
-camada desaparece gradualmente em dois minutos. Ocultar a aba ou desligar o
+camada desaparece gradualmente em três minutos. Ocultar a aba ou desligar o
 tema remove a nevasca imediatamente.
 Para testar a nevasca em um segundo com o tema de Natal ativo, use
 `/?nevasca=true` em localhost. O atalho não funciona em produção.
