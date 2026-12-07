@@ -406,6 +406,7 @@ body.christmas-theme:not(.vice-city-theme) :is(.btn-del, .section-del-btn) {
   opacity: .88;
   filter: drop-shadow(0 3px 7px rgba(0, 0, 0, .22));
 }
+.christmas-tree-decoration.opposite-side { left: 22px; right: auto; }
 
 .christmas-tree-decoration svg { display: block; width: 100%; height: auto; }
 .christmas-tree-trunk { fill: #795734; }
@@ -535,6 +536,7 @@ body.christmas-theme.vice-city-theme .christmas-stars { display: none; }
 
 @media (max-width: 600px) {
   .christmas-tree-decoration { right: 12px; bottom: 14px; width: 58px; }
+  .christmas-tree-decoration.opposite-side { left: 12px; right: auto; }
   .christmas-chocolate-cup { right: 12px; bottom: 12px; width: 54px; }
 }
 

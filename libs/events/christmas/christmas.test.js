@@ -32,6 +32,12 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   let blizzard = null;
   let cup = null;
   let stars = null;
+  let notificationRect = null;
+  let notificationChanged = null;
+  const notificationArea = {
+    querySelector: () => notificationRect ? {} : null,
+    getBoundingClientRect: () => notificationRect
+  };
   const makeBlizzard = () => {
     const states = new Set();
     const context = {
@@ -56,9 +62,11 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
       } };
     });
     return {
-      id: '', className: '', innerHTML: '', lights,
+      id: '', className: '', innerHTML: '', lights, style: { bottom: '' },
+      getBoundingClientRect: () => ({ height: 92 }),
       setAttribute() {},
       classList: {
+        remove(name) { classes.delete(name); },
         toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); },
         contains: name => classes.has(name)
       },
@@ -93,7 +101,8 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
       }, contains: name => classes.has(name) } },
       getElementById: id => ({ christmasThemeBtn: button, christmasPaletteRow: paletteRow,
         christmasPaletteSelect: paletteSelect, bluFavicon: favicon, aboutBluLogo: aboutLogo,
-        christmasTree: tree, christmasChocolateCup: cup, christmasStars: stars })[id] || null,
+        christmasTree: tree, christmasChocolateCup: cup, christmasStars: stars,
+        notifArea: notificationArea })[id] || null,
       createElement: name => name === 'canvas' ? (blizzard = makeBlizzard()) :
         (settings.get('christmasPalette') === 'chocolate' ? makeCup() :
           settings.get('christmasPalette') === 'silent-night' ? makeStars() : makeTree()),
@@ -101,6 +110,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     },
     window: {
       location: { hostname, search }, innerWidth: 1200, innerHeight: 800, devicePixelRatio: 1,
+      MutationObserver: class { constructor(callback) { notificationChanged = callback; } observe() {} },
       matchMedia: () => ({ matches: reducedMotion, addEventListener() {} }),
       addEventListener(name, fn) { listeners.set(`window:${name}`, fn); }
     },
@@ -110,6 +120,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   context.window.initChristmasTheme();
   return { classes, settings, timers, button, paletteRow, paletteSelect, favicon, aboutLogo,
     tree: () => tree,
+    setNotification(rect) { notificationRect = rect; notificationChanged(); },
     blizzard: () => blizzard,
     cup: () => cup,
     stars: () => stars,
@@ -219,14 +230,30 @@ test('árvore acende uma luz por cópia somente no estilo escolhido e reinicia a
   assert.equal(reloaded.tree().lights.filter(light => light.classList.contains('is-lit')).length, 0);
 });
 
-test('luzes e cursores da árvore se apagam três minutos após a última cópia', () => {
+test('três minutos começam ao completar a árvore e novas cópias não prorrogam o prazo', () => {
   const state = setup({ now: start, saved: 'on', palette: 'christmas-tree' });
   state.emit('document:blu:button-copied');
   assert.equal(state.classes.has('christmas-tree-cursor'), false);
-  for (let index = 0; index < 7; index++) state.emit('document:blu:button-copied');
+  for (let index = 0; index < 6; index++) state.emit('document:blu:button-copied');
+  assert.equal([...state.timers.values()].filter(timer => timer.ms === 3 * 60 * 1000).length, 0);
+  state.emit('document:blu:button-copied');
   assert.equal(state.classes.has('christmas-tree-cursor'), true);
-  assert.equal([...state.timers.values()].filter(timer => timer.ms === 3 * 60 * 1000).length, 1);
+  const timer = [...state.timers].find(([, entry]) => entry.ms === 3 * 60 * 1000);
+  assert.ok(timer);
+  state.emit('document:blu:button-copied');
+  assert.equal(state.timers.get(timer[0]), timer[1]);
   state.runTimer(3 * 60 * 1000);
+  assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 0);
+  assert.equal(state.classes.has('christmas-tree-cursor'), false);
+  state.emit('document:blu:button-copied');
+  assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 1);
+});
+
+test('árvore apaga ao voltar à aba depois do prazo corrido', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'christmas-tree' });
+  for (let index = 0; index < 8; index++) state.emit('document:blu:button-copied');
+  state.setTime(start + 3 * 60 * 1000 + 1);
+  state.emit('document:visibilitychange');
   assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 0);
   assert.equal(state.classes.has('christmas-tree-cursor'), false);
 });
@@ -237,6 +264,19 @@ test('arquivos de cursor natalino usados no navegador medem 24 por 24 pixels', (
     assert.equal(png.readUInt32BE(16), 24);
     assert.equal(png.readUInt32BE(20), 24);
   }
+});
+
+test('árvore sobe acima dos avisos e muda de lado quando falta espaço', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'christmas-tree' });
+  assert.equal(state.tree().style.bottom, '');
+  state.setNotification({ top: 650 });
+  assert.equal(state.tree().style.bottom, '160px');
+  assert.equal(state.tree().classList.contains('opposite-side'), false);
+  state.setNotification({ top: 130 });
+  assert.equal(state.tree().style.bottom, '');
+  assert.equal(state.tree().classList.contains('opposite-side'), true);
+  state.setNotification(null);
+  assert.equal(state.tree().classList.contains('opposite-side'), false);
 });
 
 test('neve começa ao ativar, dura dois minutos e depois segue a inatividade', () => {

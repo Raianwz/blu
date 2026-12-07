@@ -31,6 +31,7 @@
   let lastInteractionAt = null;
   let treeLightsOn = 0;
   let treeLightsTimer = null;
+  let treeLightsEndAt = null;
 
   const TREE_MARKUP = `
     <svg viewBox="0 0 96 116" aria-hidden="true" focusable="false">
@@ -108,13 +109,34 @@
   function clearTreeLights() {
     clearTimeout(treeLightsTimer);
     treeLightsTimer = null;
+    treeLightsEndAt = null;
     treeLightsOn = 0;
     document.body.classList.remove('christmas-tree-cursor');
     const tree = document.getElementById('christmasTree');
     if (tree) updateTreeLights(tree);
   }
 
+  function updateTreePosition() {
+    const tree = document.getElementById('christmasTree');
+    if (!tree) return;
+    const area = document.getElementById('notifArea');
+    const notification = area?.querySelector('.notif');
+    if (!notification) {
+      tree.style.bottom = '';
+      tree.classList.remove('opposite-side');
+      return;
+    }
+    const gap = 10;
+    const defaultBottom = window.innerWidth <= 600 ? 14 : 20;
+    const bottom = window.innerHeight - area.getBoundingClientRect().top + gap;
+    const roomAbove = window.innerHeight - bottom - tree.getBoundingClientRect().height;
+    const canMoveUp = roomAbove >= 60;
+    tree.style.bottom = canMoveUp ? `${Math.max(defaultBottom, Math.ceil(bottom))}px` : '';
+    tree.classList.toggle('opposite-side', !canMoveUp);
+  }
+
   function syncChristmasTree(enabled, palette) {
+    if (treeLightsEndAt && Date.now() >= treeLightsEndAt) clearTreeLights();
     let tree = document.getElementById('christmasTree');
     if (!enabled || palette !== 'christmas-tree') {
       tree?.remove();
@@ -131,6 +153,7 @@
       document.body.appendChild(tree);
     }
     updateTreeLights(tree);
+    updateTreePosition();
     document.body.classList.toggle('christmas-tree-cursor', treeLightsOn === TREE_LIGHT_COUNT);
   }
 
@@ -138,9 +161,13 @@
     if (!document.body.classList.contains('christmas-theme') ||
         document.body.dataset.christmasPalette !== 'christmas-tree' ||
         !document.getElementById('christmasTree')) return;
-    if (treeLightsOn < TREE_LIGHT_COUNT) treeLightsOn++;
-    clearTimeout(treeLightsTimer);
-    treeLightsTimer = setTimeout(clearTreeLights, TREE_LIGHT_DURATION);
+    if (treeLightsEndAt && Date.now() >= treeLightsEndAt) clearTreeLights();
+    if (treeLightsOn === TREE_LIGHT_COUNT) return;
+    treeLightsOn++;
+    if (treeLightsOn === TREE_LIGHT_COUNT) {
+      treeLightsEndAt = Date.now() + TREE_LIGHT_DURATION;
+      treeLightsTimer = setTimeout(clearTreeLights, TREE_LIGHT_DURATION);
+    }
     document.body.classList.toggle('christmas-tree-cursor', treeLightsOn === TREE_LIGHT_COUNT);
     const tree = document.getElementById('christmasTree');
     if (tree) updateTreeLights(tree);
@@ -371,7 +398,12 @@
     document.addEventListener('visibilitychange', syncChristmasTheme);
     document.addEventListener('blu:preferences-reset', syncChristmasTheme);
     document.addEventListener('blu:button-copied', onButtonCopied);
-    window.addEventListener('resize', sizeBlizzard);
+    window.addEventListener('resize', () => { sizeBlizzard(); updateTreePosition(); });
+    const notificationArea = document.getElementById('notifArea');
+    if (notificationArea && window.MutationObserver) {
+      new window.MutationObserver(() => requestAnimationFrame(updateTreePosition))
+        .observe(notificationArea, { childList: true, subtree: true });
+    }
     ['pointermove', 'pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(name => {
       document.addEventListener(name, onInteraction, { passive: true });
     });
