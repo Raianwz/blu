@@ -14,6 +14,7 @@
   const CHOCOLATE_IDLE_DELAY = 5 * 60 * 1000;
   const TREE_LIGHT_COUNT = 8;
   const TREE_LIGHT_DURATION = 3 * 60 * 1000;
+  const TREE_BLINK_DELAY = 30 * 1000;
   const PALETTES = ['classic', 'silent-night', 'winter', 'chocolate', 'christmas-tree'];
   let startTimer = null;
   let snowTimer = null;
@@ -32,6 +33,9 @@
   let treeLightsOn = 0;
   let treeLightsTimer = null;
   let treeLightsEndAt = null;
+  let treeBlinkTimer = null;
+  let treeBlinkAt = null;
+  let treeBlinking = false;
 
   const TREE_MARKUP = `
     <svg viewBox="0 0 96 116" aria-hidden="true" focusable="false">
@@ -104,12 +108,17 @@
       light.classList.toggle('is-lit', index < treeLightsOn);
     });
     tree.classList.toggle('is-complete', treeLightsOn === TREE_LIGHT_COUNT);
+    tree.classList.toggle('is-blinking', treeBlinking && treeLightsOn === TREE_LIGHT_COUNT);
   }
 
   function clearTreeLights() {
     clearTimeout(treeLightsTimer);
+    clearTimeout(treeBlinkTimer);
     treeLightsTimer = null;
     treeLightsEndAt = null;
+    treeBlinkTimer = null;
+    treeBlinkAt = null;
+    treeBlinking = false;
     treeLightsOn = 0;
     document.body.classList.remove('christmas-tree-cursor');
     const tree = document.getElementById('christmasTree');
@@ -137,6 +146,11 @@
 
   function syncChristmasTree(enabled, palette) {
     if (treeLightsEndAt && Date.now() >= treeLightsEndAt) clearTreeLights();
+    else if (treeBlinkAt && Date.now() >= treeBlinkAt) {
+      clearTimeout(treeBlinkTimer);
+      treeBlinkTimer = null;
+      treeBlinking = true;
+    }
     let tree = document.getElementById('christmasTree');
     if (!enabled || palette !== 'christmas-tree') {
       tree?.remove();
@@ -167,6 +181,13 @@
     if (treeLightsOn === TREE_LIGHT_COUNT) {
       treeLightsEndAt = Date.now() + TREE_LIGHT_DURATION;
       treeLightsTimer = setTimeout(clearTreeLights, TREE_LIGHT_DURATION);
+      treeBlinkAt = Date.now() + TREE_BLINK_DELAY;
+      treeBlinkTimer = setTimeout(() => {
+        treeBlinkTimer = null;
+        treeBlinking = true;
+        const tree = document.getElementById('christmasTree');
+        if (tree) updateTreeLights(tree);
+      }, TREE_BLINK_DELAY);
     }
     document.body.classList.toggle('christmas-tree-cursor', treeLightsOn === TREE_LIGHT_COUNT);
     const tree = document.getElementById('christmasTree');

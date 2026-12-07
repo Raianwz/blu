@@ -216,6 +216,7 @@ test('árvore acende uma luz por cópia somente no estilo escolhido e reinicia a
   state.emit('document:blu:button-copied');
   assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 8);
   assert.equal(state.tree().classList.contains('is-complete'), true);
+  assert.equal(state.tree().classList.contains('is-blinking'), false);
   assert.equal(state.classes.has('christmas-tree-cursor'), true);
   state.context.window.setChristmasPalette('winter');
   assert.equal(state.tree(), null);
@@ -238,12 +239,17 @@ test('três minutos começam ao completar a árvore e novas cópias não prorrog
   assert.equal([...state.timers.values()].filter(timer => timer.ms === 3 * 60 * 1000).length, 0);
   state.emit('document:blu:button-copied');
   assert.equal(state.classes.has('christmas-tree-cursor'), true);
+  assert.equal(state.tree().classList.contains('is-blinking'), false);
   const timer = [...state.timers].find(([, entry]) => entry.ms === 3 * 60 * 1000);
   assert.ok(timer);
   state.emit('document:blu:button-copied');
   assert.equal(state.timers.get(timer[0]), timer[1]);
+  state.runTimer(30 * 1000);
+  assert.equal(state.tree().classList.contains('is-blinking'), true);
+  assert.equal(state.timers.get(timer[0]), timer[1]);
   state.runTimer(3 * 60 * 1000);
   assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 0);
+  assert.equal(state.tree().classList.contains('is-blinking'), false);
   assert.equal(state.classes.has('christmas-tree-cursor'), false);
   state.emit('document:blu:button-copied');
   assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 1);
@@ -256,6 +262,15 @@ test('árvore apaga ao voltar à aba depois do prazo corrido', () => {
   state.emit('document:visibilitychange');
   assert.equal(state.tree().lights.filter(light => light.classList.contains('is-lit')).length, 0);
   assert.equal(state.classes.has('christmas-tree-cursor'), false);
+});
+
+test('árvore começa a piscar ao voltar à aba depois dos 30 segundos', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'christmas-tree' });
+  for (let index = 0; index < 8; index++) state.emit('document:blu:button-copied');
+  state.setTime(start + 30 * 1000 + 1);
+  state.emit('document:visibilitychange');
+  assert.equal(state.tree().classList.contains('is-blinking'), true);
+  assert.equal(state.tree().classList.contains('is-complete'), true);
 });
 
 test('arquivos de cursor natalino usados no navegador medem 24 por 24 pixels', () => {

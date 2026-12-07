@@ -436,10 +436,10 @@ body.christmas-theme:not(.vice-city-theme) :is(.btn-del, .section-del-btn) {
   fill: #a1deef;
   filter: drop-shadow(0 0 3px #a1deef);
 }
-.christmas-tree-decoration.is-complete .christmas-tree-light.is-lit {
+.christmas-tree-decoration.is-blinking .christmas-tree-light.is-lit {
   animation: christmas-tree-lights 5s ease-in-out infinite alternate;
 }
-.christmas-tree-decoration.is-complete .christmas-tree-light:nth-of-type(even).is-lit {
+.christmas-tree-decoration.is-blinking .christmas-tree-light:nth-of-type(even).is-lit {
   animation-delay: -2.5s;
 }
 @keyframes christmas-tree-lights {
@@ -590,7 +590,7 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   body.christmas-theme:not(.vice-city-theme):not(.shift-locked) .section-wrap { transition: none; }
   body.christmas-theme:not(.vice-city-theme) #addSectionBtn { transition: none; }
   .christmas-tree-light, .christmas-tree-star { transition: none; }
-  .christmas-tree-decoration.is-complete .christmas-tree-light.is-lit { animation: none; }
+  .christmas-tree-decoration.is-blinking .christmas-tree-light.is-lit { animation: none; }
   .christmas-cup-steam { animation: none; }
   .christmas-stars { display: none; }
   body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before { display: none; }

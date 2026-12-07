@@ -82,9 +82,9 @@ dos botões permanecem intactas. Três cores de detalhe se alternam nas seções
 aparecem na linha lateral, no contador, nas ações do cabeçalho e no hover; o
 botão Nova Seção acompanha a paleta escolhida.
 No estilo Árvore de Natal, cada cópia bem-sucedida de um botão acende uma das
-oito luzes de uma pequena árvore. Quando todas acendem, começam a piscar
-lentamente e ativam os cursores Tree e Glover por três minutos corridos. Novas
-cópias não prolongam esse prazo. Os cursores medem 24 × 24 px. Trocar de estilo
+oito luzes de uma pequena árvore. Quando todas acendem, ativam os cursores Tree
+e Glover por três minutos corridos; as luzes começam a piscar devagar após 30
+segundos. Novas cópias não prolongam esse prazo. Os cursores medem 24 × 24 px. Trocar de estilo
 oculta a árvore e restaura o cursor normal; ao voltar antes do prazo, as luzes
 continuam acesas. Desligar o tema ou recarregar reinicia a árvore.
 No estilo Noite Feliz, nove estrelas cintilam em ritmos diferentes durante a neve. No estilo Chocolate,
