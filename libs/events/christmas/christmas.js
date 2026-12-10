@@ -7,9 +7,12 @@
   const BLIZZARD_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
     new URLSearchParams(window.location.search).get('nevasca') === 'true';
   const NEXT_SNOW_DELAY = 2 * 60 * 1000;
+  const WINTER_SNOW_DELAY = 60 * 1000;
   const FIRST_SNOW_DURATION = 2 * 60 * 1000;
   const SNOW_STOP_DELAY = 60 * 1000;
+  const WINTER_SNOW_STOP_DELAY = 30 * 1000;
   const BLIZZARD_DELAY = 15 * 60 * 1000;
+  const WINTER_BLIZZARD_DELAY = 7 * 60 * 1000;
   const BLIZZARD_CLEAR_DELAY = 3 * 60 * 1000;
   const CHOCOLATE_IDLE_DELAY = 5 * 60 * 1000;
   const TREE_LIGHT_COUNT = 8;
@@ -26,6 +29,7 @@
   let blizzardClearing = false;
   let chocolateTimer = null;
   let snowReady = false;
+  let snowPalette = null;
   let snowShownOnce = false;
   let snowing = false;
   let firstSnowing = false;
@@ -36,6 +40,76 @@
   let treeBlinkTimer = null;
   let treeBlinkAt = null;
   let treeBlinking = false;
+  const frostedButtons = new Set();
+  const thawTimers = new Map();
+
+  function nextSnowDelay() {
+    return document.body.dataset.christmasPalette === 'winter' ? WINTER_SNOW_DELAY : NEXT_SNOW_DELAY;
+  }
+
+  function snowStopDelay() {
+    return document.body.dataset.christmasPalette === 'winter' ? WINTER_SNOW_STOP_DELAY : SNOW_STOP_DELAY;
+  }
+
+  function blizzardDelay() {
+    return document.body.dataset.christmasPalette === 'winter' ? WINTER_BLIZZARD_DELAY : BLIZZARD_DELAY;
+  }
+
+  function clearWinterFrost() {
+    frostedButtons.forEach(button => button.classList.remove('winter-frosted'));
+    frostedButtons.clear();
+    thawTimers.forEach((timer, button) => {
+      clearTimeout(timer);
+      button.classList.remove('winter-thaw');
+    });
+    thawTimers.clear();
+  }
+
+  function syncWinterFrost() {
+    if (!snowing || document.body.dataset.christmasPalette !== 'winter' ||
+        document.body.classList.contains('edit-mode') || document.visibilityState === 'hidden') {
+      clearWinterFrost();
+      return;
+    }
+    const visible = button => {
+      const section = button.closest('.section-wrap');
+      const copyButton = button.querySelector('.copy-btn');
+      const rect = button.getBoundingClientRect();
+      return button.isConnected && !button.classList.contains('search-hidden') &&
+        section && !section.classList.contains('collapsed') &&
+        !section.classList.contains('search-hidden') && button.getClientRects().length > 0 &&
+        rect.bottom > 48 && rect.top < window.innerHeight &&
+        rect.right > 0 && rect.left < window.innerWidth && copyButton && !copyButton.disabled;
+    };
+    frostedButtons.forEach(button => {
+      if (visible(button)) return;
+      button.classList.remove('winter-frosted');
+      frostedButtons.delete(button);
+    });
+    const available = [...document.querySelectorAll('#sections .btn-wrap')]
+      .filter(button => visible(button) && !frostedButtons.has(button) && !thawTimers.has(button));
+    while (frostedButtons.size < 2 && available.length) {
+      const [button] = available.splice(Math.floor(Math.random() * available.length), 1);
+      button.classList.add('winter-frosted');
+      frostedButtons.add(button);
+    }
+  }
+
+  function thawCopiedButton(id) {
+    if (document.body.dataset.christmasPalette !== 'winter') return;
+    for (const button of frostedButtons) {
+      if (button.dataset.id !== String(id)) continue;
+      frostedButtons.delete(button);
+      button.classList.remove('winter-frosted');
+      button.classList.add('winter-thaw');
+      const timer = setTimeout(() => {
+        button.classList.remove('winter-thaw');
+        thawTimers.delete(button);
+      }, 700);
+      thawTimers.set(button, timer);
+      break;
+    }
+  }
 
   const TREE_MARKUP = `
     <svg viewBox="0 0 96 116" aria-hidden="true" focusable="false">
@@ -240,7 +314,7 @@
   function scheduleBlizzard() {
     clearTimeout(blizzardTimer);
     const delay = BLIZZARD_PREVIEW ? 1000 :
-      Math.max(0, BLIZZARD_DELAY - (Date.now() - lastInteractionAt));
+      Math.max(0, blizzardDelay() - (Date.now() - lastInteractionAt));
     blizzardTimer = setTimeout(startBlizzard, delay);
   }
 
@@ -268,13 +342,14 @@
     blizzardClearTimer = setTimeout(() => {
       blizzardClearTimer = null;
       hideSnow();
-      if (canSnow()) scheduleSnow(NEXT_SNOW_DELAY);
+      if (canSnow()) scheduleSnow(nextSnowDelay());
     }, BLIZZARD_CLEAR_DELAY);
   }
 
   function hideSnow() {
     snowing = false;
     document.body.classList.toggle('christmas-snowing', false);
+    clearWinterFrost();
     removeBlizzard();
   }
 
@@ -296,11 +371,20 @@
       snowShownOnce = true;
       snowing = true;
       document.body.classList.toggle('christmas-snowing', true);
+      syncWinterFrost();
       scheduleBlizzard();
     }, delay);
   }
 
   function syncSnow() {
+    const palette = document.body.dataset.christmasPalette;
+    if (snowReady && snowPalette !== palette &&
+        (snowPalette === 'winter' || palette === 'winter')) {
+      clearSnowTimers();
+      hideSnow();
+      snowReady = false;
+    }
+    snowPalette = palette;
     if (!canSnow()) {
       clearSnowTimers();
       hideSnow();
@@ -319,23 +403,27 @@
         scheduleBlizzard();
         return;
       }
-      scheduleSnow(NEXT_SNOW_DELAY);
+      scheduleSnow(nextSnowDelay());
       return;
     }
     snowShownOnce = true;
     snowing = firstSnowing = true;
     document.body.classList.add('christmas-snowing');
+    syncWinterFrost();
     firstSnowTimer = setTimeout(() => {
       firstSnowTimer = null;
       firstSnowing = false;
       hideSnow();
-      if (canSnow()) scheduleSnow(NEXT_SNOW_DELAY);
+      if (canSnow()) scheduleSnow(nextSnowDelay());
     }, FIRST_SNOW_DURATION);
     if (BLIZZARD_PREVIEW) scheduleBlizzard();
   }
 
   function onInteraction(event) {
     if (document.body.dataset.christmasPalette === 'chocolate') scheduleChocolate();
+    if (event?.type === 'input' && document.body.dataset.christmasPalette === 'winter') {
+      requestAnimationFrame(syncWinterFrost);
+    }
     if (!canSnow()) return;
     lastInteractionAt = Date.now();
     if (firstSnowing) return;
@@ -350,9 +438,10 @@
       snowStopTimer = setTimeout(() => {
         snowStopTimer = null;
         hideSnow();
-      }, SNOW_STOP_DELAY);
+      }, snowStopDelay());
     }
-    scheduleSnow(NEXT_SNOW_DELAY);
+    scheduleSnow(nextSnowDelay());
+    if (document.body.dataset.christmasPalette === 'winter') requestAnimationFrame(syncWinterFrost);
   }
 
   function syncBranding(enabled) {
@@ -393,6 +482,7 @@
     syncSilentNightStars(enabled, palette);
     scheduleChocolate();
     syncSnow();
+    syncWinterFrost();
     window.updateWhatsNewButtonUI?.();
     if (!PREVIEW && now < START) startTimer = setTimeout(syncChristmasTheme, START - now);
   }
@@ -418,12 +508,25 @@
     });
     document.addEventListener('visibilitychange', syncChristmasTheme);
     document.addEventListener('blu:preferences-reset', syncChristmasTheme);
-    document.addEventListener('blu:button-copied', onButtonCopied);
+    document.addEventListener('blu:button-copied', event => {
+      onButtonCopied();
+      thawCopiedButton(event?.detail?.id);
+    });
     window.addEventListener('resize', () => { sizeBlizzard(); updateTreePosition(); });
+    window.addEventListener('scroll', syncWinterFrost, { passive: true });
     const notificationArea = document.getElementById('notifArea');
     if (notificationArea && window.MutationObserver) {
       new window.MutationObserver(() => requestAnimationFrame(updateTreePosition))
         .observe(notificationArea, { childList: true, subtree: true });
+    }
+    const sections = document.getElementById('sections');
+    if (sections && window.MutationObserver) {
+      new window.MutationObserver(() => requestAnimationFrame(syncWinterFrost))
+        .observe(sections, { childList: true, subtree: true });
+    }
+    if (window.MutationObserver) {
+      new window.MutationObserver(() => requestAnimationFrame(syncWinterFrost))
+        .observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
     ['pointermove', 'pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(name => {
       document.addEventListener(name, onInteraction, { passive: true });

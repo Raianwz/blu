@@ -575,6 +575,33 @@ body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   animation: christmas-snow 16s linear infinite;
 }
 
+body.christmas-theme.christmas-snowing[data-christmas-palette="winter"]:not(.vice-city-theme)::before {
+  animation-duration: 12s;
+}
+
+body.christmas-theme.christmas-snowing[data-christmas-palette="winter"]:not(.edit-mode) .btn-wrap.winter-frosted .copy-btn::after,
+body.christmas-theme[data-christmas-palette="winter"]:not(.edit-mode) .btn-wrap.winter-thaw .copy-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255, 255, 255, .9) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 78%, rgba(255, 255, 255, .8) 0 1px, transparent 2px),
+    linear-gradient(145deg, rgba(230, 249, 255, .22), rgba(180, 224, 245, .05) 55%, rgba(242, 252, 255, .18));
+  box-shadow: inset 0 0 0 1px rgba(234, 250, 255, .72), inset 0 0 10px rgba(231, 250, 255, .42);
+}
+
+body.christmas-theme[data-christmas-palette="winter"]:not(.edit-mode) .btn-wrap.winter-thaw .copy-btn::after {
+  animation: christmas-frost-thaw .7s ease-out forwards;
+}
+
+@keyframes christmas-frost-thaw {
+  from { opacity: .85; }
+  to { opacity: 0; }
+}
+
 body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   opacity: .34;
   background-image:
@@ -593,6 +620,7 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   .christmas-tree-decoration.is-blinking .christmas-tree-light.is-lit { animation: none; }
   .christmas-cup-steam { animation: none; }
   .christmas-stars { display: none; }
+  .btn-wrap.winter-thaw .copy-btn::after { animation: none !important; opacity: 0; }
   body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before { display: none; }
   .christmas-blizzard { display: none; }
 }
@@ -606,4 +634,6 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   .christmas-blizzard { display: none; }
   .christmas-chocolate-cup { display: none; }
   .christmas-stars { display: none; }
+  .btn-wrap.winter-frosted .copy-btn::after,
+  .btn-wrap.winter-thaw .copy-btn::after { display: none; }
 }

@@ -90,13 +90,19 @@ continuam acesas. Desligar o tema ou recarregar reinicia a árvore.
 No estilo Noite Feliz, nove estrelas cintilam em ritmos diferentes durante a neve. No estilo Chocolate,
 uma xícara com vapor aparece após cinco minutos sem interação e some quando a
 atividade volta. Ambos os detalhes são apenas visuais e não bloqueiam cliques.
+No estilo Inverno, a neve cai um pouco mais rápido, para 30 segundos após a
+interação e pode voltar após um minuto sem uso. A
+nevasca pode começar após sete minutos sem interação. Enquanto neva, até dois
+botões visíveis ganham geada; ao copiar, ela derrete sem atrasar a cópia. A
+geada some ao terminar a neve, trocar de estilo ou desligar o tema.
 
 A neve discreta começa ao ativar o tema e permanece por dois minutos, mesmo
-durante interações. Depois, pode reaparecer após dois minutos de inatividade;
+durante interações. Depois, pode reaparecer após dois minutos de inatividade
+(um minuto no Inverno);
 uma interação a encerra após um minuto. Desativar o tema remove a neve e os
 temporizadores imediatamente. A neve não aparece em abas ocultas nem com
 movimento reduzido.
-Após 15 minutos de inatividade contínua, uma nevasca cobre a área abaixo
+Após 15 minutos de inatividade contínua (sete no Inverno), uma nevasca cobre a área abaixo
 da barra superior. O mouse abre trilhas na neve; após a primeira interação, a
 camada desaparece gradualmente em três minutos. Ocultar a aba ou desligar o
 tema remove a nevasca imediatamente.

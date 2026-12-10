@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(__dirname, '../../../index.html'), 'utf8'
 const start = Date.parse('2026-11-30T13:00:00-03:00');
 
 function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
-  saved = 'off', palette = 'classic', reducedMotion = false } = {}) {
+  saved = 'off', palette = 'classic', reducedMotion = false, frostButtonCount = 0 } = {}) {
   const classes = new Set();
   const settings = new Map([['christmas', saved], ['christmasPalette', palette]]);
   const timers = new Map();
@@ -38,6 +38,20 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     querySelector: () => notificationRect ? {} : null,
     getBoundingClientRect: () => notificationRect
   };
+  const frostButtons = Array.from({ length: frostButtonCount }, (_, index) => {
+    const states = new Set();
+    return {
+      dataset: { id: `frost-${index}` }, isConnected: true,
+      classList: {
+        add: name => states.add(name), remove: name => states.delete(name),
+        contains: name => states.has(name)
+      },
+      closest: () => ({ classList: { contains: () => false } }),
+      getClientRects: () => [{}],
+      getBoundingClientRect: () => ({ top: 120, bottom: 160, left: 20, right: 160 }),
+      querySelector: () => ({ disabled: false })
+    };
+  });
   const makeBlizzard = () => {
     const states = new Set();
     const context = {
@@ -103,6 +117,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
         christmasPaletteSelect: paletteSelect, bluFavicon: favicon, aboutBluLogo: aboutLogo,
         christmasTree: tree, christmasChocolateCup: cup, christmasStars: stars,
         notifArea: notificationArea })[id] || null,
+      querySelectorAll: selector => selector === '#sections .btn-wrap' ? frostButtons : [],
       createElement: name => name === 'canvas' ? (blizzard = makeBlizzard()) :
         (settings.get('christmasPalette') === 'chocolate' ? makeCup() :
           settings.get('christmasPalette') === 'silent-night' ? makeStars() : makeTree()),
@@ -110,7 +125,10 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     },
     window: {
       location: { hostname, search }, innerWidth: 1200, innerHeight: 800, devicePixelRatio: 1,
-      MutationObserver: class { constructor(callback) { notificationChanged = callback; } observe() {} },
+      MutationObserver: class {
+        constructor(callback) { this.callback = callback; }
+        observe(target) { if (target === notificationArea) notificationChanged = this.callback; }
+      },
       matchMedia: () => ({ matches: reducedMotion, addEventListener() {} }),
       addEventListener(name, fn) { listeners.set(`window:${name}`, fn); }
     },
@@ -118,7 +136,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   };
   vm.runInNewContext(source, context);
   context.window.initChristmasTheme();
-  return { classes, settings, timers, button, paletteRow, paletteSelect, favicon, aboutLogo,
+  return { classes, settings, timers, button, paletteRow, paletteSelect, favicon, aboutLogo, frostButtons,
     tree: () => tree,
     setNotification(rect) { notificationRect = rect; notificationChanged(); },
     blizzard: () => blizzard,
@@ -314,6 +332,49 @@ test('neve começa ao ativar, dura dois minutos e depois segue a inatividade', (
   assert.equal(state.classes.has('christmas-snowing'), true);
   state.context.window.toggleChristmasTheme();
   assert.equal(state.timers.size, 0);
+});
+
+test('Inverno cobre até dois botões visíveis e derrete a geada após copiar', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'winter', frostButtonCount: 3 });
+  const frosted = state.frostButtons.filter(button => button.classList.contains('winter-frosted'));
+  assert.equal(frosted.length, 2);
+  state.emit('document:blu:button-copied', { detail: { id: frosted[0].dataset.id } });
+  assert.equal(frosted[0].classList.contains('winter-frosted'), false);
+  assert.equal(frosted[0].classList.contains('winter-thaw'), true);
+  state.runTimer(700);
+  assert.equal(frosted[0].classList.contains('winter-thaw'), false);
+  state.runTimer(2 * 60 * 1000);
+  assert.equal(state.frostButtons.some(button => button.classList.contains('winter-frosted')), false);
+  assert.equal([...state.timers.values()].some(timer => timer.ms === 60 * 1000), true);
+  state.setTime(start + 3 * 60 * 1000);
+  state.runTimer(60 * 1000);
+  state.emit('document:pointerdown');
+  assert.equal([...state.timers.values()].some(timer => timer.ms === 30 * 1000), true);
+  state.runTimer(30 * 1000);
+  assert.equal(state.classes.has('christmas-snowing'), false);
+});
+
+test('Inverno antecipa a nevasca para sete minutos e limpa a geada ao mudar de estilo', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'winter', frostButtonCount: 3 });
+  state.setTime(start + 2 * 60 * 1000);
+  state.runTimer(2 * 60 * 1000);
+  state.setTime(start + 3 * 60 * 1000);
+  state.runTimer(60 * 1000);
+  assert.equal([...state.timers.values()].some(timer => timer.ms === 4 * 60 * 1000), true);
+  state.context.window.setChristmasPalette('classic');
+  assert.equal(state.frostButtons.some(button => button.classList.contains('winter-frosted')), false);
+  assert.equal([...state.timers.values()].some(timer => timer.ms === 4 * 60 * 1000), false);
+});
+
+test('geada sai dos botões fora da tela e do modo de edição', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'winter', frostButtonCount: 3 });
+  const frosted = state.frostButtons.find(button => button.classList.contains('winter-frosted'));
+  frosted.getBoundingClientRect = () => ({ top: 900, bottom: 940, left: 20, right: 160 });
+  state.emit('window:scroll');
+  assert.equal(frosted.classList.contains('winter-frosted'), false);
+  state.classes.add('edit-mode');
+  state.emit('window:scroll');
+  assert.equal(state.frostButtons.some(button => button.classList.contains('winter-frosted')), false);
 });
 
 test('movimento reduzido e aba oculta impedem a neve', () => {
