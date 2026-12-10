@@ -15,6 +15,7 @@
   const WINTER_BLIZZARD_DELAY = 7 * 60 * 1000;
   const BLIZZARD_CLEAR_DELAY = 3 * 60 * 1000;
   const CHOCOLATE_IDLE_DELAY = 5 * 60 * 1000;
+  const SHOOTING_STAR_DURATION = 1800;
   const TREE_LIGHT_COUNT = 8;
   const TREE_LIGHT_DURATION = 3 * 60 * 1000;
   const TREE_BLINK_DELAY = 30 * 1000;
@@ -28,6 +29,8 @@
   let blizzardCanvas = null;
   let blizzardClearing = false;
   let chocolateTimer = null;
+  let shootingStar = null;
+  let shootingStarTimer = null;
   let snowReady = false;
   let snowPalette = null;
   let snowShownOnce = false;
@@ -137,10 +140,34 @@
       <path class="christmas-cup-handle" d="M66 46h8c12 0 11 24-8 24"/>
     </svg>`;
 
+  function clearShootingStar() {
+    clearTimeout(shootingStarTimer);
+    shootingStarTimer = null;
+    shootingStar?.remove();
+    shootingStar = null;
+  }
+
+  function showShootingStar() {
+    if (!document.body.classList.contains('christmas-theme') ||
+        document.body.dataset.christmasPalette !== 'silent-night' ||
+        document.visibilityState === 'hidden' ||
+        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+    clearShootingStar();
+    shootingStar = document.createElement('span');
+    shootingStar.id = 'christmasShootingStar';
+    shootingStar.className = 'christmas-shooting-star';
+    shootingStar.setAttribute('aria-hidden', 'true');
+    shootingStar.style.left = `${20 + Math.round(Math.random() * 50)}%`;
+    shootingStar.style.top = `${10 + Math.round(Math.random() * 35)}%`;
+    document.body.appendChild(shootingStar);
+    shootingStarTimer = setTimeout(clearShootingStar, SHOOTING_STAR_DURATION);
+  }
+
   function syncSilentNightStars(enabled, palette) {
     let stars = document.getElementById('christmasStars');
-    if (!enabled || palette !== 'silent-night') {
+    if (!enabled || palette !== 'silent-night' || document.visibilityState === 'hidden') {
       stars?.remove();
+      clearShootingStar();
       return;
     }
     if (stars) return;
@@ -511,6 +538,7 @@
     document.addEventListener('blu:button-copied', event => {
       onButtonCopied();
       thawCopiedButton(event?.detail?.id);
+      showShootingStar();
     });
     window.addEventListener('resize', () => { sizeBlizzard(); updateTreePosition(); });
     window.addEventListener('scroll', syncWinterFrost, { passive: true });

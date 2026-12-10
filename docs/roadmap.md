@@ -12,6 +12,7 @@ Este documento reúne recursos planejados, polimentos e decisões de produto ain
 - [x] Árvore de Natal: a cada botão copiado, acender discretamente uma luz numa pequena árvore de oito luzes. Ao completar, as luzes permanecem acesas por três minutos corridos, sem prolongar o prazo com novas cópias; o progresso recomeça após F5.
 - [x] Árvore de Natal: ao acender todas as luzes, usar os cursores Tree e Glover de 24 px até a árvore apagar; a árvore completa começa a piscar devagar após 30 segundos.
 - [x] Noite Feliz: algumas estrelas cintilam no fundo enquanto neva.
+- [x] Noite Feliz: uma estrela cadente cruza brevemente o fundo após cada cópia bem-sucedida.
 - [x] Chocolate: uma xícara com vapor suave aparece após cinco minutos de inatividade e some ao interagir.
 - [ ] Presente escondido: ocasionalmente exibir um pacote entre as seções que revela uma mensagem curta ou um ícone temporário ao clicar.
 - [ ] Busca secreta: pesquisar uma frase natalina revela uma surpresa visual.

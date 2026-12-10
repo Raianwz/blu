@@ -529,6 +529,36 @@ body.christmas-theme.vice-city-theme .christmas-stars { display: none; }
 }
 .christmas-stars span:nth-child(3n)::before { width: 1px; height: 15px; left: 2px; top: -5px; }
 .christmas-stars span:nth-child(3n)::after { width: 15px; height: 1px; left: -5px; top: 2px; }
+.christmas-shooting-star {
+  position: fixed;
+  z-index: 2;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff6d5;
+  box-shadow: 0 0 7px 2px #f7dca0;
+  pointer-events: none;
+  opacity: 0;
+  animation: christmas-shooting-star 1.8s ease-out forwards;
+}
+.christmas-shooting-star::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 78px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to left, rgba(255, 246, 213, .9), transparent);
+  transform: rotate(28deg);
+  transform-origin: right center;
+}
+@keyframes christmas-shooting-star {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: .8; }
+  75% { opacity: .65; }
+  100% { opacity: 0; transform: translate(180px, 95px); }
+}
 @keyframes christmas-star-twinkle {
   from { opacity: .12; transform: scale(.75); }
   to { opacity: .75; transform: scale(1.15); }
@@ -620,6 +650,7 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   .christmas-tree-decoration.is-blinking .christmas-tree-light.is-lit { animation: none; }
   .christmas-cup-steam { animation: none; }
   .christmas-stars { display: none; }
+  .christmas-shooting-star { display: none; }
   .btn-wrap.winter-thaw .copy-btn::after { animation: none !important; opacity: 0; }
   body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before { display: none; }
   .christmas-blizzard { display: none; }
@@ -634,6 +665,7 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   .christmas-blizzard { display: none; }
   .christmas-chocolate-cup { display: none; }
   .christmas-stars { display: none; }
+  .christmas-shooting-star { display: none; }
   .btn-wrap.winter-frosted .copy-btn::after,
   .btn-wrap.winter-thaw .copy-btn::after { display: none; }
 }

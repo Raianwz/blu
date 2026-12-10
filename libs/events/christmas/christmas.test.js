@@ -32,6 +32,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   let blizzard = null;
   let cup = null;
   let stars = null;
+  let shootingStar = null;
   let notificationRect = null;
   let notificationChanged = null;
   const notificationArea = {
@@ -96,6 +97,10 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     id: '', className: '', innerHTML: '',
     setAttribute() {}, remove() { stars = null; }
   });
+  const makeShootingStar = () => ({
+    id: '', className: '', style: { left: '', top: '' },
+    setAttribute() {}, remove() { shootingStar = null; }
+  });
   let timerId = 0;
   const context = {
     Date: { now: () => now, parse: Date.parse }, URLSearchParams,
@@ -108,6 +113,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
         if (element === blizzard) return;
         if (element.id === 'christmasChocolateCup') cup = element;
         else if (element.id === 'christmasStars') stars = element;
+        else if (element.id === 'christmasShootingStar') shootingStar = element;
         else tree = element;
       }, classList: { add: name => classes.add(name), remove: name => classes.delete(name), toggle(name, enabled) {
         if (enabled) classes.add(name);
@@ -118,7 +124,8 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
         christmasTree: tree, christmasChocolateCup: cup, christmasStars: stars,
         notifArea: notificationArea })[id] || null,
       querySelectorAll: selector => selector === '#sections .btn-wrap' ? frostButtons : [],
-      createElement: name => name === 'canvas' ? (blizzard = makeBlizzard()) :
+      createElement: name => name === 'span' ? makeShootingStar() :
+        name === 'canvas' ? (blizzard = makeBlizzard()) :
         (settings.get('christmasPalette') === 'chocolate' ? makeCup() :
           settings.get('christmasPalette') === 'silent-night' ? makeStars() : makeTree()),
       addEventListener(name, fn) { listeners.set(`document:${name}`, fn); }
@@ -142,6 +149,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     blizzard: () => blizzard,
     cup: () => cup,
     stars: () => stars,
+    shootingStar: () => shootingStar,
     context, setTime(value) { now = value; },
     emit(name, event) { listeners.get(name)(event); },
     runTimer(ms) {
@@ -491,4 +499,29 @@ test('Noite Feliz monta nove estrelas apenas no seu estilo e as remove ao deslig
   assert.ok(state.stars());
   state.context.window.toggleChristmasTheme();
   assert.equal(state.stars(), null);
+});
+
+test('Noite Feliz mostra uma estrela cadente por cópia e a limpa ao trocar de estilo', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'silent-night' });
+  state.emit('document:blu:button-copied', { detail: { id: 'b1' } });
+  assert.ok(state.shootingStar());
+  assert.equal(state.shootingStar().className, 'christmas-shooting-star');
+  const first = state.shootingStar();
+  state.emit('document:blu:button-copied', { detail: { id: 'b2' } });
+  assert.notEqual(state.shootingStar(), first);
+  assert.equal([...state.timers.values()].filter(timer => timer.ms === 1800).length, 1);
+  state.context.window.setChristmasPalette('classic');
+  assert.equal(state.shootingStar(), null);
+  assert.equal([...state.timers.values()].some(timer => timer.ms === 1800), false);
+});
+
+test('estrela cadente não surge com movimento reduzido ou aba oculta', () => {
+  const reduced = setup({ now: start, saved: 'on', palette: 'silent-night', reducedMotion: true });
+  reduced.emit('document:blu:button-copied');
+  assert.equal(reduced.shootingStar(), null);
+  const hidden = setup({ now: start, saved: 'on', palette: 'silent-night' });
+  hidden.context.document.visibilityState = 'hidden';
+  hidden.emit('document:visibilitychange');
+  hidden.emit('document:blu:button-copied');
+  assert.equal(hidden.shootingStar(), null);
 });

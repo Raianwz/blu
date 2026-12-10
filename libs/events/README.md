@@ -87,7 +87,9 @@ e Glover por três minutos corridos; as luzes começam a piscar devagar após 30
 segundos. Novas cópias não prolongam esse prazo. Os cursores medem 24 × 24 px. Trocar de estilo
 oculta a árvore e restaura o cursor normal; ao voltar antes do prazo, as luzes
 continuam acesas. Desligar o tema ou recarregar reinicia a árvore.
-No estilo Noite Feliz, nove estrelas cintilam em ritmos diferentes durante a neve. No estilo Chocolate,
+No estilo Noite Feliz, nove estrelas cintilam em ritmos diferentes durante a neve.
+Cada cópia bem-sucedida faz uma estrela cadente cruzar brevemente o fundo.
+No estilo Chocolate,
 uma xícara com vapor aparece após cinco minutos sem interação e some quando a
 atividade volta. Ambos os detalhes são apenas visuais e não bloqueiam cliques.
 No estilo Inverno, a neve cai um pouco mais rápido, para 30 segundos após a
