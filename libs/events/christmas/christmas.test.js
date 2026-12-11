@@ -65,7 +65,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
       createRadialGradient() { return { addColorStop() {} }; }
     };
     return {
-      width: 0, height: 0, context,
+      width: 0, height: 0, context, style: { maskImage: '', webkitMaskImage: '' },
       setAttribute() {}, getContext: () => context,
       classList: { add: name => states.add(name), contains: name => states.has(name) },
       remove() { blizzard = null; }
@@ -93,10 +93,21 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
       remove() { tree = null; }
     };
   };
-  const makeCup = () => ({
-    id: '', className: '', innerHTML: '',
-    setAttribute() {}, remove() { cup = null; }
-  });
+  const makeCup = () => {
+    const states = new Set();
+    return {
+      id: '', className: '', innerHTML: '', style: { bottom: '' },
+      getBoundingClientRect() {
+        const bottom = Number.parseInt(this.style.bottom, 10) || 16;
+        return { left: states.has('opposite-side') ? 22 : 1108,
+          top: 800 - bottom - 75, width: 70, height: 75 };
+      },
+      classList: { add: name => states.add(name), remove: name => states.delete(name),
+        toggle(name, enabled) { if (enabled) states.add(name); else states.delete(name); },
+        contains: name => states.has(name) },
+      setAttribute() {}, remove() { cup = null; }
+    };
+  };
   const makeStars = () => ({
     id: '', className: '', innerHTML: '',
     setAttribute() {}, remove() { stars = null; }
@@ -543,17 +554,72 @@ test('atalho nevasca=true antecipa a nevasca somente em localhost com Natal ativ
   assert.equal([...publicPage.timers.values()].some(timer => timer.ms === 1000), false);
 });
 
-test('xícara do estilo Chocolate surge após cinco minutos sem uso e some ao interagir ou trocar estilo', () => {
+test('xícara do estilo Chocolate fica visível e só solta vapor após cinco minutos sem uso', () => {
   const state = setup({ now: start, saved: 'on', palette: 'chocolate' });
-  assert.equal(state.cup(), null);
+  const cup = state.cup();
+  assert.ok(cup);
+  assert.equal(cup.classList.contains('is-steaming'), false);
   state.runTimer(5 * 60 * 1000);
-  assert.ok(state.cup());
+  assert.equal(cup.classList.contains('is-steaming'), true);
   state.emit('document:pointermove');
-  assert.equal(state.cup(), null);
+  assert.equal(state.cup(), cup);
+  assert.equal(cup.classList.contains('is-steaming'), false);
   state.runTimer(5 * 60 * 1000);
-  assert.ok(state.cup());
+  assert.equal(cup.classList.contains('is-steaming'), true);
   state.context.window.setChristmasPalette('winter');
   assert.equal(state.cup(), null);
+});
+
+test('steam=true mostra vapor imediatamente só no Chocolate local e depois segue o tempo normal', () => {
+  for (const hostname of ['localhost', '127.0.0.1']) {
+    const local = setup({ now: start, hostname, search: '?steam=true&nevasca=true',
+      saved: 'on', palette: 'chocolate' });
+    assert.equal(local.cup().classList.contains('is-steaming'), true);
+    local.runTimer(1000);
+    assert.match(local.blizzard().style.maskImage, /radial-gradient/);
+    local.emit('document:pointermove',
+      { type: 'pointermove', pointerType: 'mouse', clientX: 200, clientY: 300 });
+    assert.equal(local.cup().classList.contains('is-steaming'), false);
+    assert.equal(local.blizzard().style.maskImage, '');
+    local.runTimer(5 * 60 * 1000);
+    assert.equal(local.cup().classList.contains('is-steaming'), true);
+  }
+  const publicPage = setup({ now: start, search: '?steam=true',
+    saved: 'on', palette: 'chocolate' });
+  assert.equal(publicPage.cup().classList.contains('is-steaming'), false);
+  const otherStyle = setup({ now: start, hostname: 'localhost', search: '?steam=true',
+    saved: 'on', palette: 'winter' });
+  assert.equal(otherStyle.cup(), null);
+});
+
+test('xícara sobe acima das notificações e muda de lado quando falta espaço', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'chocolate' });
+  const cup = state.cup();
+  state.setNotification({ top: 650 });
+  assert.equal(cup.style.bottom, '160px');
+  assert.equal(cup.classList.contains('opposite-side'), false);
+  state.setNotification({ top: 130 });
+  assert.equal(cup.style.bottom, '');
+  assert.equal(cup.classList.contains('opposite-side'), true);
+  state.setNotification(null);
+  assert.equal(cup.classList.contains('opposite-side'), false);
+});
+
+test('vapor abre espaço na nevasca e a área volta a cobrir quando ele para', () => {
+  const state = setup({ now: start, hostname: 'localhost', search: '?nevasca=true',
+    saved: 'on', palette: 'chocolate' });
+  state.runTimer(1000);
+  const canvas = state.blizzard();
+  assert.equal(canvas.style.maskImage, '');
+  state.runTimer(5 * 60 * 1000);
+  assert.match(canvas.style.maskImage, /radial-gradient\(ellipse 70px 85px/);
+  const firstMask = canvas.style.maskImage;
+  state.setNotification({ top: 650 });
+  assert.notEqual(canvas.style.maskImage, firstMask);
+  state.emit('document:pointermove',
+    { type: 'pointermove', pointerType: 'mouse', clientX: 200, clientY: 300 });
+  assert.equal(canvas.style.maskImage, '');
+  assert.equal(canvas.style.webkitMaskImage, '');
 });
 
 test('Noite Feliz monta nove estrelas apenas no seu estilo e as remove ao desligar', () => {

@@ -6,24 +6,35 @@ const WHATS_NEW_VERSION = '1.10.4';
 const WHATS_NEW_CHRISTMAS_START = Date.parse('2026-11-30T13:00:00-03:00');
 const WHATS_NEW_CHRISTMAS_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
   new URLSearchParams(window.location.search).get('christmas-preview') === '1';
+const WHATS_NEW_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 const WHATS_NEW_ITEMS = [
-  {
-    icon: '❄️',
-    type: 'Novo',
-    status: 'new',
-    title: 'Tema de Natal',
-    description: (available, active) => available
-      ? active
-        ? 'O Natal traz cinco estilos, detalhes de cor nas seções e uma neve discreta. Você já está usando o tema; escolha o estilo em Configurações.'
-        : 'O Natal traz cinco estilos, detalhes de cor nas seções e uma neve discreta. Ative em Configurações ou <button class="whats-new-search-hint" type="button" onclick="if (!document.body.classList.contains(\'christmas-theme\')) toggleChristmasTheme(); closeModal(\'whatsNewModal\')">ative agora</button>.'
-      : 'O azul do Blû encontra verde, dourado e uma neve discreta. Disponível em 30/11 às 13h, horário de Brasília.'
-  },
-  {
+    {
     icon: '🔎',
     type: 'Melhoria',
     status: 'changed',
     title: 'Busca avançada',
     description: 'Quando nome e tag não encontram nada, o Blû também procura no texto dos botões. A busca ignora pontuação nos três campos.'
+  },
+  {
+    icon: '🎄',
+    type: 'Novo',
+    status: 'new',
+    title: 'Árvore de Natal',
+    description: 'Cada botão copiado acende uma luz na árvore. Ao completar as oito luzes, cursores natalinos aparecem por três minutos.'
+  },
+  {
+    icon: '🧊',
+    type: 'Novo',
+    status: 'new',
+    title: 'Inverno',
+    description: 'A neve cobre alguns botões de geada; a nevasca congela os das seções abertas. Clique para descongelar. Após três minutos sem uso, aparecem cursores de neve.'
+  },
+  {
+    icon: '✨',
+    type: 'Novo',
+    status: 'new',
+    title: 'Noite Feliz e Chocolate',
+    description: 'Noite Feliz ganha estrelas e uma estrela cadente ao copiar. No Chocolate, a xícara começa a soltar vapor após cinco minutos sem uso.'
   }
 ];
 
@@ -46,7 +57,8 @@ function updateWhatsNewButtonUI() {
   const aboutButton = document.getElementById('aboutWhatsNewBtn');
   const unseen = !hasSeenWhatsNew();
   if (button) {
-    button.hidden = !unseen;
+    button.hidden = !unseen && !WHATS_NEW_LOCAL;
+    button.classList.toggle('whats-new-seen', !unseen);
     button.setAttribute('aria-label', unseen ? 'Novidades não lidas' : 'Ver novidades desta versão');
   }
   if (aboutButton) aboutButton.hidden = false;

@@ -89,9 +89,14 @@ oculta a árvore e restaura o cursor normal; ao voltar antes do prazo, as luzes
 continuam acesas. Desligar o tema ou recarregar reinicia a árvore.
 No estilo Noite Feliz, nove estrelas cintilam em ritmos diferentes durante a neve.
 Cada cópia bem-sucedida faz uma estrela cadente cruzar brevemente o fundo.
-No estilo Chocolate,
-uma xícara com vapor aparece após cinco minutos sem interação e some quando a
-atividade volta. Ambos os detalhes são apenas visuais e não bloqueiam cliques.
+No estilo Chocolate, a xícara fica visível e começa a soltar vapor após cinco
+minutos sem interação. O vapor para quando a atividade volta e abre uma área sem
+nevasca ao redor da xícara enquanto está ativo. A xícara sobe acima das
+notificações ou muda de lado quando falta espaço. Ambos os detalhes
+são apenas visuais e não bloqueiam cliques.
+Em localhost, `?steam=true` mostra o vapor imediatamente com o estilo Chocolate
+ativo. Pode ser combinado com `&nevasca=true`; após uma interação, volta a valer
+a espera normal de cinco minutos. O atalho não funciona em produção.
 No estilo Inverno, a neve cai um pouco mais rápido, para 30 segundos após a
 interação e pode voltar após um minuto sem uso. A
 nevasca pode começar após sete minutos sem interação. Enquanto neva, até dois

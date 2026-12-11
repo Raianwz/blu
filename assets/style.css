@@ -131,6 +131,8 @@ textarea::placeholder {
   background: var(--yellow);
 }
 
+#whatsNewBtn.whats-new-seen::after { display: none; }
+
 #whatsNewBtn:hover {
   border-color: var(--accent1);
   background: color-mix(in srgb, var(--accent1) 14%, var(--surface2));

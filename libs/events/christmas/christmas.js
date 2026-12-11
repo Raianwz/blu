@@ -6,6 +6,8 @@
     new URLSearchParams(window.location.search).get('christmas-preview') === '1';
   const BLIZZARD_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
     new URLSearchParams(window.location.search).get('nevasca') === 'true';
+  const STEAM_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+    new URLSearchParams(window.location.search).get('steam') === 'true';
   const NEXT_SNOW_DELAY = 2 * 60 * 1000;
   const WINTER_SNOW_DELAY = 60 * 1000;
   const FIRST_SNOW_DURATION = 2 * 60 * 1000;
@@ -34,6 +36,7 @@
   let blizzardCanvas = null;
   let blizzardClearing = false;
   let chocolateTimer = null;
+  let steamPreviewPending = STEAM_PREVIEW;
   let shootingStar = null;
   let shootingStarTimer = null;
   let snowReady = false;
@@ -298,24 +301,44 @@
     clearTimeout(chocolateTimer);
     chocolateTimer = null;
     document.getElementById('christmasChocolateCup')?.remove();
+    steamPreviewPending = STEAM_PREVIEW;
+    updateCupBlizzardPocket();
   }
 
-  function scheduleChocolate() {
-    clearChocolate();
+  function scheduleChocolate(interaction = false) {
     if (!document.body.classList.contains('christmas-theme') ||
         document.body.dataset.christmasPalette !== 'chocolate' ||
-        document.visibilityState === 'hidden') return;
-    chocolateTimer = setTimeout(() => {
-      chocolateTimer = null;
-      if (!document.body.classList.contains('christmas-theme') ||
-          document.body.dataset.christmasPalette !== 'chocolate' ||
-          document.visibilityState === 'hidden') return;
-      const cup = document.createElement('div');
+        document.visibilityState === 'hidden') {
+      clearChocolate();
+      return;
+    }
+    let cup = document.getElementById('christmasChocolateCup');
+    if (!cup) {
+      cup = document.createElement('div');
       cup.id = 'christmasChocolateCup';
       cup.className = 'christmas-chocolate-cup';
       cup.setAttribute('aria-hidden', 'true');
       cup.innerHTML = CUP_MARKUP;
       document.body.appendChild(cup);
+      updateCupPosition();
+    }
+    if (!interaction && (chocolateTimer || cup.classList.contains('is-steaming'))) return;
+    cup.classList.remove('is-steaming');
+    updateCupBlizzardPocket();
+    clearTimeout(chocolateTimer);
+    if (steamPreviewPending) {
+      steamPreviewPending = false;
+      cup.classList.add('is-steaming');
+      updateCupBlizzardPocket();
+      return;
+    }
+    chocolateTimer = setTimeout(() => {
+      chocolateTimer = null;
+      if (!document.body.classList.contains('christmas-theme') ||
+          document.body.dataset.christmasPalette !== 'chocolate' ||
+          document.visibilityState === 'hidden') return;
+      cup.classList.add('is-steaming');
+      updateCupBlizzardPocket();
     }, CHOCOLATE_IDLE_DELAY);
   }
 
@@ -341,23 +364,30 @@
     if (tree) updateTreeLights(tree);
   }
 
-  function updateTreePosition() {
-    const tree = document.getElementById('christmasTree');
-    if (!tree) return;
+  function updateDecorationPosition(element, defaultBottom) {
+    if (!element) return;
     const area = document.getElementById('notifArea');
     const notification = area?.querySelector('.notif');
     if (!notification) {
-      tree.style.bottom = '';
-      tree.classList.remove('opposite-side');
+      element.style.bottom = '';
+      element.classList.remove('opposite-side');
       return;
     }
     const gap = 10;
-    const defaultBottom = window.innerWidth <= 600 ? 14 : 20;
     const bottom = window.innerHeight - area.getBoundingClientRect().top + gap;
-    const roomAbove = window.innerHeight - bottom - tree.getBoundingClientRect().height;
+    const roomAbove = window.innerHeight - bottom - element.getBoundingClientRect().height;
     const canMoveUp = roomAbove >= 60;
-    tree.style.bottom = canMoveUp ? `${Math.max(defaultBottom, Math.ceil(bottom))}px` : '';
-    tree.classList.toggle('opposite-side', !canMoveUp);
+    element.style.bottom = canMoveUp ? `${Math.max(defaultBottom, Math.ceil(bottom))}px` : '';
+    element.classList.toggle('opposite-side', !canMoveUp);
+  }
+
+  function updateTreePosition() {
+    updateDecorationPosition(document.getElementById('christmasTree'), window.innerWidth <= 600 ? 14 : 20);
+  }
+
+  function updateCupPosition() {
+    updateDecorationPosition(document.getElementById('christmasChocolateCup'), window.innerWidth <= 600 ? 12 : 16);
+    updateCupBlizzardPocket();
   }
 
   function syncChristmasTree(enabled, palette) {
@@ -427,6 +457,20 @@
     if (winterCursorEndAt && !winterCursorEndTimer) syncWinterCursor();
   }
 
+  function updateCupBlizzardPocket() {
+    if (!blizzardCanvas) return;
+    const cup = document.getElementById('christmasChocolateCup');
+    let mask = '';
+    if (cup?.classList.contains('is-steaming')) {
+      const rect = cup.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 3 - 48;
+      mask = `radial-gradient(ellipse 70px 85px at ${x}px ${y}px, transparent 32%, #000 100%)`;
+    }
+    blizzardCanvas.style.maskImage = mask;
+    blizzardCanvas.style.webkitMaskImage = mask;
+  }
+
   function sizeBlizzard() {
     if (!blizzardCanvas) return;
     const scale = Math.min(window.devicePixelRatio || 1, 2);
@@ -437,6 +481,7 @@
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.fillStyle = '#f6faff';
     context.fillRect(0, 0, window.innerWidth, Math.max(0, window.innerHeight - 48));
+    updateCupBlizzardPocket();
   }
 
   function startBlizzard() {
@@ -576,7 +621,7 @@
 
   function onInteraction(event) {
     onWinterCursorInteraction();
-    if (document.body.dataset.christmasPalette === 'chocolate') scheduleChocolate();
+    if (document.body.dataset.christmasPalette === 'chocolate') scheduleChocolate(true);
     if (event?.type === 'input' && document.body.dataset.christmasPalette === 'winter') {
       requestAnimationFrame(syncWinterFrost);
     }
@@ -670,11 +715,14 @@
       thawCopiedButton(event?.detail?.id);
       showShootingStar();
     });
-    window.addEventListener('resize', () => { sizeBlizzard(); updateTreePosition(); });
+    window.addEventListener('resize', () => { sizeBlizzard(); updateTreePosition(); updateCupPosition(); });
     window.addEventListener('scroll', syncWinterFrost, { passive: true });
     const notificationArea = document.getElementById('notifArea');
     if (notificationArea && window.MutationObserver) {
-      new window.MutationObserver(() => requestAnimationFrame(updateTreePosition))
+      new window.MutationObserver(() => requestAnimationFrame(() => {
+        updateTreePosition();
+        updateCupPosition();
+      }))
         .observe(notificationArea, { childList: true, subtree: true });
     }
     const sections = document.getElementById('sections');

@@ -487,6 +487,7 @@ body.christmas-theme.christmas-winter-cursor:not(.christmas-winter-cursor-blink-
   pointer-events: none;
   filter: drop-shadow(0 4px 8px rgba(25, 12, 7, .25));
 }
+.christmas-chocolate-cup.opposite-side { left: 22px; right: auto; }
 .christmas-chocolate-cup svg { display: block; width: 100%; height: auto; }
 .christmas-cup-rim { fill: #dba977; }
 .christmas-cup-body { fill: #a96143; stroke: #e6bb88; stroke-width: 2; }
@@ -496,11 +497,14 @@ body.christmas-theme.christmas-winter-cursor:not(.christmas-winter-cursor-blink-
   stroke: #f0d4b9;
   stroke-width: 3;
   stroke-linecap: round;
+  opacity: 0;
+}
+.christmas-chocolate-cup.is-steaming .christmas-cup-steam {
   opacity: .7;
   animation: christmas-steam 3s ease-in-out infinite;
 }
-.christmas-cup-steam.steam-b { animation-delay: .8s; }
-.christmas-cup-steam.steam-c { animation-delay: 1.6s; }
+.christmas-chocolate-cup.is-steaming .christmas-cup-steam.steam-b { animation-delay: .8s; }
+.christmas-chocolate-cup.is-steaming .christmas-cup-steam.steam-c { animation-delay: 1.6s; }
 @keyframes christmas-steam {
   50% { opacity: .25; transform: translateY(-5px); }
 }
@@ -583,6 +587,7 @@ body.christmas-theme.vice-city-theme .christmas-stars { display: none; }
   .christmas-tree-decoration { right: 12px; bottom: 14px; width: 58px; }
   .christmas-tree-decoration.opposite-side { left: 12px; right: auto; }
   .christmas-chocolate-cup { right: 12px; bottom: 12px; width: 54px; }
+  .christmas-chocolate-cup.opposite-side { left: 12px; right: auto; }
 }
 
 /* Tiny drifting dots pass through pointer input. */
