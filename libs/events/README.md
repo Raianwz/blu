@@ -95,8 +95,15 @@ atividade volta. Ambos os detalhes são apenas visuais e não bloqueiam cliques.
 No estilo Inverno, a neve cai um pouco mais rápido, para 30 segundos após a
 interação e pode voltar após um minuto sem uso. A
 nevasca pode começar após sete minutos sem interação. Enquanto neva, até dois
-botões visíveis ganham geada; ao copiar, ela derrete sem atrasar a cópia. A
+botões visíveis de seções abertas ganham geada aos poucos e em ordem aleatória.
+Ao copiar, a geada derrete sem atrasar a cópia e não passa para outro botão.
+Quando chega a nevasca, todos os botões das seções abertas congelam; uma cópia
+descongela apenas o botão usado. A
 geada some ao terminar a neve, trocar de estilo ou desligar o tema.
+Após três minutos sem uso, o Inverno mostra os cursores de neve em 24 × 24 px.
+Eles também aparecem durante a nevasca. A primeira interação inicia três minutos
+corridos até o cursor normal voltar; nos 30 segundos finais ele pisca. Cliques
+seguintes não prolongam esse prazo.
 
 A neve discreta começa ao ativar o tema e permanece por dois minutos, mesmo
 durante interações. Depois, pode reaparecer após dois minutos de inatividade
@@ -105,7 +112,7 @@ uma interação a encerra após um minuto. Desativar o tema remove a neve e os
 temporizadores imediatamente. A neve não aparece em abas ocultas nem com
 movimento reduzido.
 Após 15 minutos de inatividade contínua (sete no Inverno), uma nevasca cobre a área abaixo
-da barra superior. O mouse abre trilhas na neve; após a primeira interação, a
+da barra superior e pausa a animação da neve discreta. O mouse abre trilhas na neve; após a primeira interação, a
 camada desaparece gradualmente em três minutos. Ocultar a aba ou desligar o
 tema remove a nevasca imediatamente.
 Para testar a nevasca em um segundo com o tema de Natal ativo, use

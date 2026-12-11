@@ -48,7 +48,7 @@ test('novidades mostram apenas busca avançada e Natal, com ativação no horár
   context.ensureWhatsNewModal();
   assert.match(html, /Você já está usando o tema/);
   assert.doesNotMatch(html, /ative agora/);
-  updates.set('seenVersion', '1.10.3');
+  updates.set('seenVersion', '1.10.4');
   updates.set('seenChristmasTheme', true);
   assert.equal(context.hasSeenWhatsNew(), true);
 });

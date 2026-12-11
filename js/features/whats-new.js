@@ -2,7 +2,7 @@
 // Novidades da versão — conteúdo dinâmico e controle de leitura
 // ==========================================================
 
-const WHATS_NEW_VERSION = '1.10.3';
+const WHATS_NEW_VERSION = '1.10.4';
 const WHATS_NEW_CHRISTMAS_START = Date.parse('2026-11-30T13:00:00-03:00');
 const WHATS_NEW_CHRISTMAS_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
   new URLSearchParams(window.location.search).get('christmas-preview') === '1';

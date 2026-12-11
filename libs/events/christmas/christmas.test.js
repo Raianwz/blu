@@ -41,13 +41,17 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   };
   const frostButtons = Array.from({ length: frostButtonCount }, (_, index) => {
     const states = new Set();
+    const sectionStates = new Set();
+    const section = { classList: { contains: name => sectionStates.has(name),
+      add: name => sectionStates.add(name), remove: name => sectionStates.delete(name) } };
     return {
       dataset: { id: `frost-${index}` }, isConnected: true,
+      section,
       classList: {
         add: name => states.add(name), remove: name => states.delete(name),
         contains: name => states.has(name)
       },
-      closest: () => ({ classList: { contains: () => false } }),
+      closest: () => section,
       getClientRects: () => [{}],
       getBoundingClientRect: () => ({ top: 120, bottom: 160, left: 20, right: 160 }),
       querySelector: () => ({ disabled: false })
@@ -116,7 +120,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
         else if (element.id === 'christmasShootingStar') shootingStar = element;
         else tree = element;
       }, classList: { add: name => classes.add(name), remove: name => classes.delete(name), toggle(name, enabled) {
-        if (enabled) classes.add(name);
+        if (enabled === undefined ? !classes.has(name) : enabled) classes.add(name);
         else classes.delete(name);
       }, contains: name => classes.has(name) } },
       getElementById: id => ({ christmasThemeBtn: button, christmasPaletteRow: paletteRow,
@@ -300,11 +304,47 @@ test('árvore começa a piscar ao voltar à aba depois dos 30 segundos', () => {
 });
 
 test('arquivos de cursor natalino usados no navegador medem 24 por 24 pixels', () => {
-  for (const file of ['Tree-24.png', 'Glover-24.png']) {
+  for (const file of ['Tree-24.png', 'Glover-24.png', 'snow_arrow.png', 'snow_pointer.png']) {
     const png = fs.readFileSync(path.join(__dirname, 'cursor', file));
     assert.equal(png.readUInt32BE(16), 24);
     assert.equal(png.readUInt32BE(20), 24);
   }
+});
+
+test('cursor do Inverno surge após três minutos parado e expira três minutos após a primeira interação', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'winter' });
+  assert.equal(state.classes.has('christmas-winter-cursor'), false);
+  state.setTime(start + 3 * 60 * 1000);
+  state.runTimer(3 * 60 * 1000);
+  assert.equal(state.classes.has('christmas-winter-cursor'), true);
+  state.emit('document:pointerdown', { type: 'pointerdown' });
+  const deadline = [...state.timers].find(([, timer]) => timer.ms === 3 * 60 * 1000)?.[0];
+  state.setTime(start + 4 * 60 * 1000);
+  state.emit('document:pointermove', { type: 'pointermove' });
+  assert.equal(state.timers.has(deadline), true);
+  state.setTime(start + 5 * 60 * 1000 + 30 * 1000);
+  state.runTimer(2 * 60 * 1000 + 30 * 1000);
+  assert.equal(state.classes.has('christmas-winter-cursor-blink-off'), true);
+  state.runTimer(450);
+  assert.equal(state.classes.has('christmas-winter-cursor-blink-off'), false);
+  state.setTime(start + 6 * 60 * 1000);
+  state.runTimer(3 * 60 * 1000);
+  assert.equal(state.classes.has('christmas-winter-cursor'), false);
+  assert.equal(state.classes.has('christmas-winter-cursor-blink-off'), false);
+});
+
+test('nevasca ativa o cursor do Inverno e o remove após os três minutos de interação', () => {
+  const state = setup({ now: start, hostname: 'localhost', search: '?nevasca=true',
+    saved: 'on', palette: 'winter' });
+  state.setTime(start + 1000);
+  state.runTimer(1000);
+  assert.equal(state.classes.has('christmas-winter-cursor'), true);
+  state.emit('document:pointermove', { type: 'pointermove', pointerType: 'mouse', clientX: 300, clientY: 200 });
+  state.setTime(start + 3 * 60 * 1000 + 1000);
+  state.runTimer(3 * 60 * 1000);
+  assert.equal(state.classes.has('christmas-winter-cursor'), true);
+  state.runTimer(3 * 60 * 1000);
+  assert.equal(state.classes.has('christmas-winter-cursor'), false);
 });
 
 test('árvore sobe acima dos avisos e muda de lado quando falta espaço', () => {
@@ -342,13 +382,19 @@ test('neve começa ao ativar, dura dois minutos e depois segue a inatividade', (
   assert.equal(state.timers.size, 0);
 });
 
-test('Inverno cobre até dois botões visíveis e derrete a geada após copiar', () => {
+test('Inverno congela botões abertos aos poucos, sem repor a geada após copiar', () => {
   const state = setup({ now: start, saved: 'on', palette: 'winter', frostButtonCount: 3 });
+  assert.equal(state.frostButtons.some(button => button.classList.contains('winter-frosted')), false);
+  state.runTimer(25 * 1000);
+  assert.equal(state.frostButtons.filter(button => button.classList.contains('winter-frosted')).length, 1);
+  state.runTimer(25 * 1000);
   const frosted = state.frostButtons.filter(button => button.classList.contains('winter-frosted'));
   assert.equal(frosted.length, 2);
   state.emit('document:blu:button-copied', { detail: { id: frosted[0].dataset.id } });
   assert.equal(frosted[0].classList.contains('winter-frosted'), false);
   assert.equal(frosted[0].classList.contains('winter-thaw'), true);
+  state.emit('window:scroll');
+  assert.equal(state.frostButtons.filter(button => button.classList.contains('winter-frosted')).length, 1);
   state.runTimer(700);
   assert.equal(frosted[0].classList.contains('winter-thaw'), false);
   state.runTimer(2 * 60 * 1000);
@@ -360,6 +406,25 @@ test('Inverno cobre até dois botões visíveis e derrete a geada após copiar',
   assert.equal([...state.timers.values()].some(timer => timer.ms === 30 * 1000), true);
   state.runTimer(30 * 1000);
   assert.equal(state.classes.has('christmas-snowing'), false);
+});
+
+test('Inverno congela todos os botões de seções abertas ao chegar a nevasca', () => {
+  const state = setup({ now: start, hostname: 'localhost', search: '?nevasca=true',
+    saved: 'on', palette: 'winter', frostButtonCount: 4 });
+  state.frostButtons[3].section.classList.add('collapsed');
+  state.runTimer(1000);
+  assert.ok(state.blizzard());
+  assert.equal(state.classes.has('christmas-blizzarding'), true);
+  assert.equal(state.frostButtons.filter(button => button.classList.contains('winter-frosted')).length, 3);
+  assert.equal(state.frostButtons[3].classList.contains('winter-frosted'), false);
+  const first = state.frostButtons[0];
+  state.emit('document:blu:button-copied', { detail: { id: first.dataset.id } });
+  state.emit('window:scroll');
+  assert.equal(first.classList.contains('winter-frosted'), false);
+  assert.equal(state.frostButtons.filter(button => button.classList.contains('winter-frosted')).length, 2);
+  state.frostButtons[3].section.classList.remove('collapsed');
+  state.emit('window:scroll');
+  assert.equal(state.frostButtons[3].classList.contains('winter-frosted'), true);
 });
 
 test('Inverno antecipa a nevasca para sete minutos e limpa a geada ao mudar de estilo', () => {
@@ -376,6 +441,7 @@ test('Inverno antecipa a nevasca para sete minutos e limpa a geada ao mudar de e
 
 test('geada sai dos botões fora da tela e do modo de edição', () => {
   const state = setup({ now: start, saved: 'on', palette: 'winter', frostButtonCount: 3 });
+  state.runTimer(25 * 1000);
   const frosted = state.frostButtons.find(button => button.classList.contains('winter-frosted'));
   frosted.getBoundingClientRect = () => ({ top: 900, bottom: 940, left: 20, right: 160 });
   state.emit('window:scroll');
@@ -419,6 +485,7 @@ test('nevasca surge após 15 minutos de inatividade, mouse abre trilhas e intera
   assert.equal(state.timers.size, 1);
   state.runTimer(3 * 60 * 1000);
   assert.equal(state.blizzard(), null);
+  assert.equal(state.classes.has('christmas-blizzarding'), false);
   assert.equal(state.classes.has('christmas-snowing'), false);
 });
 

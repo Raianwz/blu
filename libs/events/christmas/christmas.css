@@ -463,6 +463,21 @@ body.christmas-theme.christmas-tree-cursor:not(.vice-city-theme):not(.edit-mode)
   cursor: not-allowed !important;
 }
 
+body.christmas-theme.christmas-winter-cursor:not(.christmas-winter-cursor-blink-off):not(.vice-city-theme):not(.edit-mode)[data-christmas-palette="winter"],
+body.christmas-theme.christmas-winter-cursor:not(.christmas-winter-cursor-blink-off):not(.vice-city-theme):not(.edit-mode)[data-christmas-palette="winter"] * {
+  cursor: url("cursor/snow_arrow.png") 4 1, auto !important;
+}
+body.christmas-theme.christmas-winter-cursor:not(.christmas-winter-cursor-blink-off):not(.vice-city-theme):not(.edit-mode)[data-christmas-palette="winter"] :is(button, a, select, label, [role="button"], [role="menuitem"]),
+body.christmas-theme.christmas-winter-cursor:not(.christmas-winter-cursor-blink-off):not(.vice-city-theme):not(.edit-mode)[data-christmas-palette="winter"] :is(button, a, select, label, [role="button"], [role="menuitem"]) * {
+  cursor: url("cursor/snow_pointer.png") 9 1, pointer !important;
+}
+body.christmas-theme.christmas-winter-cursor:not(.christmas-winter-cursor-blink-off):not(.vice-city-theme):not(.edit-mode)[data-christmas-palette="winter"] :is(input, textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+body.christmas-theme.christmas-winter-cursor:not(.christmas-winter-cursor-blink-off):not(.vice-city-theme):not(.edit-mode)[data-christmas-palette="winter"] :disabled {
+  cursor: not-allowed !important;
+}
+
 .christmas-chocolate-cup {
   position: fixed;
   right: 22px;
@@ -637,6 +652,11 @@ body.dark.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {
   background-image:
     radial-gradient(circle, #e9f7ff 1.5px, transparent 2px),
     radial-gradient(circle, #d3f1f5 1px, transparent 1.5px);
+}
+
+body.christmas-theme.christmas-snowing.christmas-blizzarding:not(.vice-city-theme)::before {
+  display: none;
+  animation: none;
 }
 
 @keyframes christmas-snow {
