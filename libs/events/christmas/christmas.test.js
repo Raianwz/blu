@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, 'christmas.js'), 'utf8');
+const scripts = ['christmas-tree.js', 'christmas-silent-night.js', 'christmas.js']
+  .map(filename => ({ filename, source: fs.readFileSync(path.join(__dirname, filename), 'utf8') }));
 const html = fs.readFileSync(path.join(__dirname, '../../../index.html'), 'utf8');
 const start = Date.parse('2026-11-30T13:00:00-03:00');
 
@@ -156,7 +157,8 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
     },
     requestAnimationFrame: fn => fn()
   };
-  vm.runInNewContext(source, context);
+  vm.createContext(context);
+  for (const { filename, source } of scripts) vm.runInContext(source, context, { filename });
   context.window.initChristmasTheme();
   return { classes, settings, timers, button, paletteRow, paletteSelect, favicon, aboutLogo, frostButtons,
     tree: () => tree,

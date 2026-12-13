@@ -22,11 +22,9 @@
   const WINTER_CURSOR_BLINK_INTERVAL = 450;
   const BLIZZARD_CLEAR_DELAY = 3 * 60 * 1000;
   const CHOCOLATE_IDLE_DELAY = 5 * 60 * 1000;
-  const SHOOTING_STAR_DURATION = 1800;
-  const TREE_LIGHT_COUNT = 8;
-  const TREE_LIGHT_DURATION = 3 * 60 * 1000;
-  const TREE_BLINK_DELAY = 30 * 1000;
   const PALETTES = ['classic', 'silent-night', 'winter', 'chocolate', 'christmas-tree'];
+  const tree = createChristmasTree(updateDecorationPosition);
+  const silentNight = createChristmasSilentNight();
   let startTimer = null;
   let snowTimer = null;
   let snowStopTimer = null;
@@ -37,20 +35,12 @@
   let blizzardClearing = false;
   let chocolateTimer = null;
   let steamPreviewPending = STEAM_PREVIEW;
-  let shootingStar = null;
-  let shootingStarTimer = null;
   let snowReady = false;
   let snowPalette = null;
   let snowShownOnce = false;
   let snowing = false;
   let firstSnowing = false;
   let lastInteractionAt = null;
-  let treeLightsOn = 0;
-  let treeLightsTimer = null;
-  let treeLightsEndAt = null;
-  let treeBlinkTimer = null;
-  let treeBlinkAt = null;
-  let treeBlinking = false;
   const frostedButtons = new Set();
   const frostedThisSnowfall = new Set();
   const thawTimers = new Map();
@@ -232,22 +222,6 @@
     }
   }
 
-  const TREE_MARKUP = `
-    <svg viewBox="0 0 96 116" aria-hidden="true" focusable="false">
-      <path class="christmas-tree-trunk" d="M40 91h16v17H40z"/>
-      <path class="christmas-tree-shape" d="M48 17 24 54h9L16 91h64L63 54h9z"/>
-      <path class="christmas-tree-branch" d="M33 54h30M25 75h46"/>
-      <path class="christmas-tree-star" d="m48 4 3.3 7 7.7 1-5.6 5.2 1.5 7.5L48 21l-6.9 3.7 1.5-7.5L37 12l7.7-1z"/>
-      <circle class="christmas-tree-light" cx="48" cy="38" r="3.2"/>
-      <circle class="christmas-tree-light" cx="36" cy="52" r="3.2"/>
-      <circle class="christmas-tree-light" cx="59" cy="53" r="3.2"/>
-      <circle class="christmas-tree-light" cx="30" cy="68" r="3.2"/>
-      <circle class="christmas-tree-light" cx="49" cy="65" r="3.2"/>
-      <circle class="christmas-tree-light" cx="66" cy="71" r="3.2"/>
-      <circle class="christmas-tree-light" cx="37" cy="83" r="3.2"/>
-      <circle class="christmas-tree-light" cx="59" cy="85" r="3.2"/>
-    </svg>`;
-
   const CUP_MARKUP = `
     <svg viewBox="0 0 88 94" aria-hidden="true" focusable="false">
       <path class="christmas-cup-steam steam-a" d="M31 28c-8-8 8-11 0-20"/>
@@ -257,45 +231,6 @@
       <path class="christmas-cup-body" d="M19 42h47v23c0 13-9 21-23 21s-24-8-24-21z"/>
       <path class="christmas-cup-handle" d="M66 46h8c12 0 11 24-8 24"/>
     </svg>`;
-
-  function clearShootingStar() {
-    clearTimeout(shootingStarTimer);
-    shootingStarTimer = null;
-    shootingStar?.remove();
-    shootingStar = null;
-  }
-
-  function showShootingStar() {
-    if (!document.body.classList.contains('christmas-theme') ||
-        document.body.dataset.christmasPalette !== 'silent-night' ||
-        document.visibilityState === 'hidden' ||
-        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-    clearShootingStar();
-    shootingStar = document.createElement('span');
-    shootingStar.id = 'christmasShootingStar';
-    shootingStar.className = 'christmas-shooting-star';
-    shootingStar.setAttribute('aria-hidden', 'true');
-    shootingStar.style.left = `${20 + Math.round(Math.random() * 50)}%`;
-    shootingStar.style.top = `${10 + Math.round(Math.random() * 35)}%`;
-    document.body.appendChild(shootingStar);
-    shootingStarTimer = setTimeout(clearShootingStar, SHOOTING_STAR_DURATION);
-  }
-
-  function syncSilentNightStars(enabled, palette) {
-    let stars = document.getElementById('christmasStars');
-    if (!enabled || palette !== 'silent-night' || document.visibilityState === 'hidden') {
-      stars?.remove();
-      clearShootingStar();
-      return;
-    }
-    if (stars) return;
-    stars = document.createElement('div');
-    stars.id = 'christmasStars';
-    stars.className = 'christmas-stars';
-    stars.setAttribute('aria-hidden', 'true');
-    stars.innerHTML = '<span></span>'.repeat(9);
-    document.body.appendChild(stars);
-  }
 
   function clearChocolate() {
     clearTimeout(chocolateTimer);
@@ -342,28 +277,6 @@
     }, CHOCOLATE_IDLE_DELAY);
   }
 
-  function updateTreeLights(tree) {
-    tree.querySelectorAll('.christmas-tree-light').forEach((light, index) => {
-      light.classList.toggle('is-lit', index < treeLightsOn);
-    });
-    tree.classList.toggle('is-complete', treeLightsOn === TREE_LIGHT_COUNT);
-    tree.classList.toggle('is-blinking', treeBlinking && treeLightsOn === TREE_LIGHT_COUNT);
-  }
-
-  function clearTreeLights() {
-    clearTimeout(treeLightsTimer);
-    clearTimeout(treeBlinkTimer);
-    treeLightsTimer = null;
-    treeLightsEndAt = null;
-    treeBlinkTimer = null;
-    treeBlinkAt = null;
-    treeBlinking = false;
-    treeLightsOn = 0;
-    document.body.classList.remove('christmas-tree-cursor');
-    const tree = document.getElementById('christmasTree');
-    if (tree) updateTreeLights(tree);
-  }
-
   function updateDecorationPosition(element, defaultBottom) {
     if (!element) return;
     const area = document.getElementById('notifArea');
@@ -381,63 +294,9 @@
     element.classList.toggle('opposite-side', !canMoveUp);
   }
 
-  function updateTreePosition() {
-    updateDecorationPosition(document.getElementById('christmasTree'), window.innerWidth <= 600 ? 14 : 20);
-  }
-
   function updateCupPosition() {
     updateDecorationPosition(document.getElementById('christmasChocolateCup'), window.innerWidth <= 600 ? 12 : 16);
     updateCupBlizzardPocket();
-  }
-
-  function syncChristmasTree(enabled, palette) {
-    if (treeLightsEndAt && Date.now() >= treeLightsEndAt) clearTreeLights();
-    else if (treeBlinkAt && Date.now() >= treeBlinkAt) {
-      clearTimeout(treeBlinkTimer);
-      treeBlinkTimer = null;
-      treeBlinking = true;
-    }
-    let tree = document.getElementById('christmasTree');
-    if (!enabled || palette !== 'christmas-tree') {
-      tree?.remove();
-      document.body.classList.remove('christmas-tree-cursor');
-      if (!enabled) clearTreeLights();
-      return;
-    }
-    if (!tree) {
-      tree = document.createElement('div');
-      tree.id = 'christmasTree';
-      tree.className = 'christmas-tree-decoration';
-      tree.setAttribute('aria-hidden', 'true');
-      tree.innerHTML = TREE_MARKUP;
-      document.body.appendChild(tree);
-    }
-    updateTreeLights(tree);
-    updateTreePosition();
-    document.body.classList.toggle('christmas-tree-cursor', treeLightsOn === TREE_LIGHT_COUNT);
-  }
-
-  function onButtonCopied() {
-    if (!document.body.classList.contains('christmas-theme') ||
-        document.body.dataset.christmasPalette !== 'christmas-tree' ||
-        !document.getElementById('christmasTree')) return;
-    if (treeLightsEndAt && Date.now() >= treeLightsEndAt) clearTreeLights();
-    if (treeLightsOn === TREE_LIGHT_COUNT) return;
-    treeLightsOn++;
-    if (treeLightsOn === TREE_LIGHT_COUNT) {
-      treeLightsEndAt = Date.now() + TREE_LIGHT_DURATION;
-      treeLightsTimer = setTimeout(clearTreeLights, TREE_LIGHT_DURATION);
-      treeBlinkAt = Date.now() + TREE_BLINK_DELAY;
-      treeBlinkTimer = setTimeout(() => {
-        treeBlinkTimer = null;
-        treeBlinking = true;
-        const tree = document.getElementById('christmasTree');
-        if (tree) updateTreeLights(tree);
-      }, TREE_BLINK_DELAY);
-    }
-    document.body.classList.toggle('christmas-tree-cursor', treeLightsOn === TREE_LIGHT_COUNT);
-    const tree = document.getElementById('christmasTree');
-    if (tree) updateTreeLights(tree);
   }
 
   function canSnow() {
@@ -679,8 +538,8 @@
     if (enabled) document.body.dataset.christmasPalette = palette;
     else delete document.body.dataset.christmasPalette;
     syncBranding(enabled);
-    syncChristmasTree(enabled, palette);
-    syncSilentNightStars(enabled, palette);
+    tree.sync(enabled, palette);
+    silentNight.sync(enabled, palette);
     scheduleChocolate();
     syncSnow();
     syncWinterFrost();
@@ -711,16 +570,16 @@
     document.addEventListener('visibilitychange', syncChristmasTheme);
     document.addEventListener('blu:preferences-reset', syncChristmasTheme);
     document.addEventListener('blu:button-copied', event => {
-      onButtonCopied();
+      tree.onButtonCopied();
       thawCopiedButton(event?.detail?.id);
-      showShootingStar();
+      silentNight.onButtonCopied();
     });
-    window.addEventListener('resize', () => { sizeBlizzard(); updateTreePosition(); updateCupPosition(); });
+    window.addEventListener('resize', () => { sizeBlizzard(); tree.updatePosition(); updateCupPosition(); });
     window.addEventListener('scroll', syncWinterFrost, { passive: true });
     const notificationArea = document.getElementById('notifArea');
     if (notificationArea && window.MutationObserver) {
       new window.MutationObserver(() => requestAnimationFrame(() => {
-        updateTreePosition();
+        tree.updatePosition();
         updateCupPosition();
       }))
         .observe(notificationArea, { childList: true, subtree: true });

@@ -103,6 +103,22 @@ test('novidades ausentes não bloqueiam o núcleo', async () => {
   assert.equal(state.statuses.find(entry => entry.id === 'whats-new').loaded, false);
 });
 
+test('Natal carrega os módulos de estilo antes de iniciar o tema', async () => {
+  const state = await runLoader();
+  const main = 'libs/events/christmas/christmas.js';
+  for (const style of ['tree', 'silent-night']) {
+    const index = state.loaded.indexOf(`libs/events/christmas/christmas-${style}.js`);
+    assert.ok(index >= 0 && index < state.loaded.indexOf(main));
+  }
+  assert.ok(state.started.includes(main));
+
+  const missing = await runLoader({ missing: ['libs/events/christmas/christmas-tree.js'] });
+  assert.equal(missing.loaded.includes(main), false);
+  assert.equal(missing.statuses.find(entry => entry.id === 'christmas').loaded, false);
+  assert.ok(missing.started.includes('js/features/whats-new.js'));
+  assert.equal(missing.alerts.length, 0);
+});
+
 test('falha de arquivo obrigatório impede o início e mostra aviso', async () => {
   const state = await runLoader({ missing: ['js/core/storage.js'] });
   assert.equal(state.loaded.includes('js/app.js'), false);

@@ -38,6 +38,7 @@
     { id: 'vice-city-radio', path: 'libs/events/vice-city/radio.js', ready: 'initViceCityRadio',
       init: () => window.initViceCityRadio() },
     { id: 'christmas', path: 'libs/events/christmas/christmas.js', ready: 'initChristmasTheme',
+      dependencies: ['libs/events/christmas/christmas-tree.js', 'libs/events/christmas/christmas-silent-night.js'],
       init: () => window.initChristmasTheme() },
     { id: 'whats-new', path: 'js/features/whats-new.js', ready: 'initWhatsNew',
       init: () => window.initWhatsNew() }
@@ -73,7 +74,9 @@
   }
 
   async function loadOptional(feature) {
-    let loaded = await loadScript(feature.path, false);
+    const dependencies = feature.dependencies
+      ? await Promise.all(feature.dependencies.map(path => loadScript(path, false))) : [];
+    let loaded = dependencies.every(Boolean) && await loadScript(feature.path, false);
     if (loaded && typeof window[feature.ready] === 'function') {
       try {
         await feature.init?.();
