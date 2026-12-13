@@ -488,6 +488,7 @@ body.christmas-theme.christmas-winter-cursor:not(.christmas-winter-cursor-blink-
   filter: drop-shadow(0 4px 8px rgba(25, 12, 7, .25));
 }
 .christmas-chocolate-cup.opposite-side { left: 22px; right: auto; }
+.christmas-chocolate-cup.can-clear-blizzard { pointer-events: auto; cursor: pointer; }
 .christmas-chocolate-cup svg { display: block; width: 100%; height: auto; }
 .christmas-cup-rim { fill: #dba977; }
 .christmas-cup-body { fill: #a96143; stroke: #e6bb88; stroke-width: 2; }
@@ -608,6 +609,18 @@ body.christmas-theme.vice-city-theme .christmas-stars { display: none; }
 .christmas-blizzard.is-clearing {
   opacity: 0;
   transition: opacity 180s linear;
+}
+@property --christmas-steam-clear-radius {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 70px;
+}
+.christmas-blizzard.is-steam-clearing {
+  transition: none;
+  animation: christmas-steam-clear 1.2s ease-out forwards;
+}
+@keyframes christmas-steam-clear {
+  to { --christmas-steam-clear-radius: var(--christmas-steam-clear-target); }
 }
 
 body.christmas-theme.christmas-snowing:not(.vice-city-theme)::before {

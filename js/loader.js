@@ -38,7 +38,11 @@
     { id: 'vice-city-radio', path: 'libs/events/vice-city/radio.js', ready: 'initViceCityRadio',
       init: () => window.initViceCityRadio() },
     { id: 'christmas', path: 'libs/events/christmas/christmas.js', ready: 'initChristmasTheme',
-      dependencies: ['libs/events/christmas/christmas-tree.js', 'libs/events/christmas/christmas-silent-night.js'],
+      dependencies: [
+        'libs/events/christmas/christmas-tree.js',
+        'libs/events/christmas/christmas-silent-night.js',
+        'libs/events/christmas/christmas-chocolate.js'
+      ],
       init: () => window.initChristmasTheme() },
     { id: 'whats-new', path: 'js/features/whats-new.js', ready: 'initWhatsNew',
       init: () => window.initWhatsNew() }

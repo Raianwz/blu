@@ -6,8 +6,6 @@
     new URLSearchParams(window.location.search).get('christmas-preview') === '1';
   const BLIZZARD_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
     new URLSearchParams(window.location.search).get('nevasca') === 'true';
-  const STEAM_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
-    new URLSearchParams(window.location.search).get('steam') === 'true';
   const NEXT_SNOW_DELAY = 2 * 60 * 1000;
   const WINTER_SNOW_DELAY = 60 * 1000;
   const FIRST_SNOW_DURATION = 2 * 60 * 1000;
@@ -21,10 +19,11 @@
   const WINTER_CURSOR_BLINK_LEAD = 30 * 1000;
   const WINTER_CURSOR_BLINK_INTERVAL = 450;
   const BLIZZARD_CLEAR_DELAY = 3 * 60 * 1000;
-  const CHOCOLATE_IDLE_DELAY = 5 * 60 * 1000;
+  const STEAM_BLIZZARD_CLEAR_DURATION = 1200;
   const PALETTES = ['classic', 'silent-night', 'winter', 'chocolate', 'christmas-tree'];
   const tree = createChristmasTree(updateDecorationPosition);
   const silentNight = createChristmasSilentNight();
+  const chocolate = createChristmasChocolate(updateDecorationPosition, updateCupBlizzardPocket, clearBlizzardWithSteam);
   let startTimer = null;
   let snowTimer = null;
   let snowStopTimer = null;
@@ -33,8 +32,6 @@
   let blizzardClearTimer = null;
   let blizzardCanvas = null;
   let blizzardClearing = false;
-  let chocolateTimer = null;
-  let steamPreviewPending = STEAM_PREVIEW;
   let snowReady = false;
   let snowPalette = null;
   let snowShownOnce = false;
@@ -222,61 +219,6 @@
     }
   }
 
-  const CUP_MARKUP = `
-    <svg viewBox="0 0 88 94" aria-hidden="true" focusable="false">
-      <path class="christmas-cup-steam steam-a" d="M31 28c-8-8 8-11 0-20"/>
-      <path class="christmas-cup-steam steam-b" d="M48 28c-8-8 8-11 0-20"/>
-      <path class="christmas-cup-steam steam-c" d="M64 28c-8-8 8-11 0-20"/>
-      <path class="christmas-cup-rim" d="M16 36h54v8H16z"/>
-      <path class="christmas-cup-body" d="M19 42h47v23c0 13-9 21-23 21s-24-8-24-21z"/>
-      <path class="christmas-cup-handle" d="M66 46h8c12 0 11 24-8 24"/>
-    </svg>`;
-
-  function clearChocolate() {
-    clearTimeout(chocolateTimer);
-    chocolateTimer = null;
-    document.getElementById('christmasChocolateCup')?.remove();
-    steamPreviewPending = STEAM_PREVIEW;
-    updateCupBlizzardPocket();
-  }
-
-  function scheduleChocolate(interaction = false) {
-    if (!document.body.classList.contains('christmas-theme') ||
-        document.body.dataset.christmasPalette !== 'chocolate' ||
-        document.visibilityState === 'hidden') {
-      clearChocolate();
-      return;
-    }
-    let cup = document.getElementById('christmasChocolateCup');
-    if (!cup) {
-      cup = document.createElement('div');
-      cup.id = 'christmasChocolateCup';
-      cup.className = 'christmas-chocolate-cup';
-      cup.setAttribute('aria-hidden', 'true');
-      cup.innerHTML = CUP_MARKUP;
-      document.body.appendChild(cup);
-      updateCupPosition();
-    }
-    if (!interaction && (chocolateTimer || cup.classList.contains('is-steaming'))) return;
-    cup.classList.remove('is-steaming');
-    updateCupBlizzardPocket();
-    clearTimeout(chocolateTimer);
-    if (steamPreviewPending) {
-      steamPreviewPending = false;
-      cup.classList.add('is-steaming');
-      updateCupBlizzardPocket();
-      return;
-    }
-    chocolateTimer = setTimeout(() => {
-      chocolateTimer = null;
-      if (!document.body.classList.contains('christmas-theme') ||
-          document.body.dataset.christmasPalette !== 'chocolate' ||
-          document.visibilityState === 'hidden') return;
-      cup.classList.add('is-steaming');
-      updateCupBlizzardPocket();
-    }, CHOCOLATE_IDLE_DELAY);
-  }
-
   function updateDecorationPosition(element, defaultBottom) {
     if (!element) return;
     const area = document.getElementById('notifArea');
@@ -294,11 +236,6 @@
     element.classList.toggle('opposite-side', !canMoveUp);
   }
 
-  function updateCupPosition() {
-    updateDecorationPosition(document.getElementById('christmasChocolateCup'), window.innerWidth <= 600 ? 12 : 16);
-    updateCupBlizzardPocket();
-  }
-
   function canSnow() {
     return document.body.classList.contains('christmas-theme') &&
       document.visibilityState !== 'hidden' &&
@@ -313,21 +250,47 @@
     blizzardCanvas?.remove();
     blizzardCanvas = null;
     document.body.classList.remove('christmas-blizzarding');
+    chocolate.setBlizzardAvailable(false);
     if (winterCursorEndAt && !winterCursorEndTimer) syncWinterCursor();
   }
 
   function updateCupBlizzardPocket() {
-    if (!blizzardCanvas) return;
-    const cup = document.getElementById('christmasChocolateCup');
-    let mask = '';
-    if (cup?.classList.contains('is-steaming')) {
-      const rect = cup.getBoundingClientRect();
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 3 - 48;
-      mask = `radial-gradient(ellipse 70px 85px at ${x}px ${y}px, transparent 32%, #000 100%)`;
-    }
+    chocolate.setBlizzardAvailable(!!blizzardCanvas && !blizzardClearing);
+    if (!blizzardCanvas || blizzardCanvas.classList.contains('is-steam-clearing')) return;
+    const origin = chocolate.getSteamOrigin();
+    const mask = origin ? `radial-gradient(ellipse 70px 85px at ${origin.x}px ${origin.y - 48}px, transparent 32%, #000 100%)` : '';
     blizzardCanvas.style.maskImage = mask;
     blizzardCanvas.style.webkitMaskImage = mask;
+  }
+
+  function clearBlizzardWithSteam() {
+    if (!blizzardCanvas || blizzardCanvas.classList.contains('is-steam-clearing')) return;
+    const origin = chocolate.getSteamOrigin();
+    if (!origin) return;
+    const { x } = origin;
+    const y = origin.y - 48;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - 48 - y)
+    ) + 60;
+    blizzardClearing = true;
+    clearTimeout(blizzardClearTimer);
+    clearTimeout(snowStopTimer);
+    snowStopTimer = null;
+    blizzardCanvas.classList.remove('is-clearing');
+    blizzardCanvas.classList.add('is-steam-clearing');
+    blizzardCanvas.style.setProperty('--christmas-steam-clear-target', `${radius}px`);
+    const mask = `radial-gradient(circle at ${x}px ${y}px, ` +
+      'transparent var(--christmas-steam-clear-radius), ' +
+      '#000 calc(var(--christmas-steam-clear-radius) + 40px))';
+    blizzardCanvas.style.maskImage = mask;
+    blizzardCanvas.style.webkitMaskImage = mask;
+    chocolate.setBlizzardAvailable(false);
+    blizzardClearTimer = setTimeout(() => {
+      blizzardClearTimer = null;
+      hideSnow();
+      if (canSnow()) scheduleSnow(nextSnowDelay());
+    }, STEAM_BLIZZARD_CLEAR_DURATION);
   }
 
   function sizeBlizzard() {
@@ -480,7 +443,7 @@
 
   function onInteraction(event) {
     onWinterCursorInteraction();
-    if (document.body.dataset.christmasPalette === 'chocolate') scheduleChocolate(true);
+    if (document.body.dataset.christmasPalette === 'chocolate') chocolate.sync(true);
     if (event?.type === 'input' && document.body.dataset.christmasPalette === 'winter') {
       requestAnimationFrame(syncWinterFrost);
     }
@@ -540,7 +503,7 @@
     syncBranding(enabled);
     tree.sync(enabled, palette);
     silentNight.sync(enabled, palette);
-    scheduleChocolate();
+    chocolate.sync();
     syncSnow();
     syncWinterFrost();
     syncWinterCursor();
@@ -574,13 +537,13 @@
       thawCopiedButton(event?.detail?.id);
       silentNight.onButtonCopied();
     });
-    window.addEventListener('resize', () => { sizeBlizzard(); tree.updatePosition(); updateCupPosition(); });
+    window.addEventListener('resize', () => { sizeBlizzard(); tree.updatePosition(); chocolate.updatePosition(); });
     window.addEventListener('scroll', syncWinterFrost, { passive: true });
     const notificationArea = document.getElementById('notifArea');
     if (notificationArea && window.MutationObserver) {
       new window.MutationObserver(() => requestAnimationFrame(() => {
         tree.updatePosition();
-        updateCupPosition();
+        chocolate.updatePosition();
       }))
         .observe(notificationArea, { childList: true, subtree: true });
     }

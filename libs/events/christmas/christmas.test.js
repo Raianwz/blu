@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const scripts = ['christmas-tree.js', 'christmas-silent-night.js', 'christmas.js']
+const scripts = ['christmas-tree.js', 'christmas-silent-night.js', 'christmas-chocolate.js', 'christmas.js']
   .map(filename => ({ filename, source: fs.readFileSync(path.join(__dirname, filename), 'utf8') }));
 const html = fs.readFileSync(path.join(__dirname, '../../../index.html'), 'utf8');
 const start = Date.parse('2026-11-30T13:00:00-03:00');
@@ -66,9 +66,11 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
       createRadialGradient() { return { addColorStop() {} }; }
     };
     return {
-      width: 0, height: 0, context, style: { maskImage: '', webkitMaskImage: '' },
+      width: 0, height: 0, context,
+      style: { maskImage: '', webkitMaskImage: '', setProperty(name, value) { this[name] = value; } },
       setAttribute() {}, getContext: () => context,
-      classList: { add: name => states.add(name), contains: name => states.has(name) },
+      classList: { add: name => states.add(name), remove: name => states.delete(name),
+        contains: name => states.has(name) },
       remove() { blizzard = null; }
     };
   };
@@ -96,6 +98,7 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   };
   const makeCup = () => {
     const states = new Set();
+    const handlers = new Map();
     return {
       id: '', className: '', innerHTML: '', style: { bottom: '' },
       getBoundingClientRect() {
@@ -106,7 +109,8 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
       classList: { add: name => states.add(name), remove: name => states.delete(name),
         toggle(name, enabled) { if (enabled) states.add(name); else states.delete(name); },
         contains: name => states.has(name) },
-      setAttribute() {}, remove() { cup = null; }
+      setAttribute() {}, addEventListener(name, handler) { handlers.set(name, handler); },
+      click() { handlers.get('click')?.(); }, remove() { cup = null; }
     };
   };
   const makeStars = () => ({
@@ -565,6 +569,10 @@ test('xícara do estilo Chocolate fica visível e só solta vapor após cinco mi
   assert.equal(cup.classList.contains('is-steaming'), true);
   state.emit('document:pointermove');
   assert.equal(state.cup(), cup);
+  assert.equal(cup.classList.contains('is-steaming'), true);
+  state.emit('document:pointerdown');
+  assert.equal([...state.timers.values()].filter(timer => timer.ms === 60 * 1000).length, 1);
+  state.runTimer(60 * 1000);
   assert.equal(cup.classList.contains('is-steaming'), false);
   state.runTimer(5 * 60 * 1000);
   assert.equal(cup.classList.contains('is-steaming'), true);
@@ -581,6 +589,9 @@ test('steam=true mostra vapor imediatamente só no Chocolate local e depois segu
     assert.match(local.blizzard().style.maskImage, /radial-gradient/);
     local.emit('document:pointermove',
       { type: 'pointermove', pointerType: 'mouse', clientX: 200, clientY: 300 });
+    assert.equal(local.cup().classList.contains('is-steaming'), true);
+    assert.match(local.blizzard().style.maskImage, /radial-gradient/);
+    local.runTimer(60 * 1000);
     assert.equal(local.cup().classList.contains('is-steaming'), false);
     assert.equal(local.blizzard().style.maskImage, '');
     local.runTimer(5 * 60 * 1000);
@@ -620,8 +631,35 @@ test('vapor abre espaço na nevasca e a área volta a cobrir quando ele para', (
   assert.notEqual(canvas.style.maskImage, firstMask);
   state.emit('document:pointermove',
     { type: 'pointermove', pointerType: 'mouse', clientX: 200, clientY: 300 });
+  assert.match(canvas.style.maskImage, /radial-gradient/);
+  state.runTimer(60 * 1000);
   assert.equal(canvas.style.maskImage, '');
   assert.equal(canvas.style.webkitMaskImage, '');
+});
+
+test('clique na xícara com vapor expande a abertura e limpa a nevasca rapidamente', () => {
+  const state = setup({ now: start, hostname: 'localhost', search: '?nevasca=true',
+    saved: 'on', palette: 'chocolate' });
+  state.runTimer(1000);
+  const canvas = state.blizzard();
+  const cup = state.cup();
+  cup.click();
+  assert.equal(state.blizzard(), canvas);
+  assert.equal(canvas.classList.contains('is-steam-clearing'), false);
+  state.runTimer(5 * 60 * 1000);
+  assert.equal(cup.classList.contains('can-clear-blizzard'), true);
+  state.emit('document:pointerdown', { type: 'pointerdown' });
+  cup.click();
+  assert.equal(canvas.classList.contains('is-steam-clearing'), true);
+  assert.match(canvas.style.maskImage, /christmas-steam-clear-radius/);
+  assert.ok(Number.parseFloat(canvas.style['--christmas-steam-clear-target']) > 1000);
+  assert.equal(cup.classList.contains('can-clear-blizzard'), false);
+  assert.equal([...state.timers.values()].filter(timer => timer.ms === 1200).length, 1);
+  cup.click();
+  assert.equal([...state.timers.values()].filter(timer => timer.ms === 1200).length, 1);
+  state.runTimer(1200);
+  assert.equal(state.blizzard(), null);
+  assert.equal(state.classes.has('christmas-blizzarding'), false);
 });
 
 test('Noite Feliz monta nove estrelas apenas no seu estilo e as remove ao desligar', () => {

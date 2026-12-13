@@ -106,7 +106,7 @@ test('novidades ausentes não bloqueiam o núcleo', async () => {
 test('Natal carrega os módulos de estilo antes de iniciar o tema', async () => {
   const state = await runLoader();
   const main = 'libs/events/christmas/christmas.js';
-  for (const style of ['tree', 'silent-night']) {
+  for (const style of ['tree', 'silent-night', 'chocolate']) {
     const index = state.loaded.indexOf(`libs/events/christmas/christmas-${style}.js`);
     assert.ok(index >= 0 && index < state.loaded.indexOf(main));
   }
