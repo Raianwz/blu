@@ -1,7 +1,7 @@
 function createChristmasChocolate(updateDecorationPosition, onSteamChange, onClearBlizzard) {
   const STEAM_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
     new URLSearchParams(window.location.search).get('steam') === 'true';
-  const CHOCOLATE_IDLE_DELAY = 5 * 60 * 1000;
+  const CHOCOLATE_IDLE_DELAY = 3 * 60 * 1000;
   const CHOCOLATE_STEAM_STOP_DELAY = 60 * 1000;
   const COPY_PUFF_DURATION = 1000;
   let chocolateTimer = null;

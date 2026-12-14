@@ -568,12 +568,12 @@ test('atalho nevasca=true antecipa a nevasca somente em localhost com Natal ativ
   assert.equal([...publicPage.timers.values()].some(timer => timer.ms === 1000), false);
 });
 
-test('xícara do estilo Chocolate fica visível e só solta vapor após cinco minutos sem uso', () => {
+test('xícara do estilo Chocolate fica visível e solta vapor após três minutos sem uso', () => {
   const state = setup({ now: start, saved: 'on', palette: 'chocolate' });
   const cup = state.cup();
   assert.ok(cup);
   assert.equal(cup.classList.contains('is-steaming'), false);
-  state.runTimer(5 * 60 * 1000);
+  state.runTimer(3 * 60 * 1000);
   assert.equal(cup.classList.contains('is-steaming'), true);
   state.emit('document:pointermove');
   assert.equal(state.cup(), cup);
@@ -582,7 +582,7 @@ test('xícara do estilo Chocolate fica visível e só solta vapor após cinco mi
   assert.equal([...state.timers.values()].filter(timer => timer.ms === 60 * 1000).length, 1);
   state.runTimer(60 * 1000);
   assert.equal(cup.classList.contains('is-steaming'), false);
-  state.runTimer(5 * 60 * 1000);
+  state.runTimer(3 * 60 * 1000);
   assert.equal(cup.classList.contains('is-steaming'), true);
   state.context.window.setChristmasPalette('winter');
   assert.equal(state.cup(), null);
@@ -605,7 +605,7 @@ test('cópias não acrescentam nuvens quando a xícara já solta vapor contínuo
   const state = setup({ now: start, saved: 'on', palette: 'chocolate' });
   state.emit('document:blu:button-copied');
   assert.equal(state.cup().puffs[0].classList.contains('is-puffing'), true);
-  state.runTimer(5 * 60 * 1000);
+  state.runTimer(3 * 60 * 1000);
   const cup = state.cup();
   assert.equal(cup.classList.contains('is-steaming'), true);
   assert.equal(cup.puffs[0].classList.contains('is-puffing'), false);
@@ -627,7 +627,8 @@ test('steam=true mostra vapor imediatamente só no Chocolate local e depois segu
     local.runTimer(60 * 1000);
     assert.equal(local.cup().classList.contains('is-steaming'), false);
     assert.equal(local.blizzard().style.maskImage, '');
-    local.runTimer(5 * 60 * 1000);
+    local.runTimer(3 * 60 * 1000);
+    local.runTimer(3 * 60 * 1000);
     assert.equal(local.cup().classList.contains('is-steaming'), true);
   }
   const publicPage = setup({ now: start, search: '?steam=true',
@@ -657,7 +658,7 @@ test('vapor abre espaço na nevasca e a área volta a cobrir quando ele para', (
   state.runTimer(1000);
   const canvas = state.blizzard();
   assert.equal(canvas.style.maskImage, '');
-  state.runTimer(5 * 60 * 1000);
+  state.runTimer(3 * 60 * 1000);
   assert.match(canvas.style.maskImage, /radial-gradient\(ellipse 70px 85px/);
   const firstMask = canvas.style.maskImage;
   state.setNotification({ top: 650 });
@@ -679,7 +680,7 @@ test('clique na xícara com vapor expande a abertura e limpa a nevasca rapidamen
   cup.click();
   assert.equal(state.blizzard(), canvas);
   assert.equal(canvas.classList.contains('is-steam-clearing'), false);
-  state.runTimer(5 * 60 * 1000);
+  state.runTimer(3 * 60 * 1000);
   assert.equal(cup.classList.contains('can-clear-blizzard'), true);
   state.emit('document:pointerdown', { type: 'pointerdown' });
   cup.click();
