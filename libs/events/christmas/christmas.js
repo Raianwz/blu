@@ -534,6 +534,7 @@
     document.addEventListener('blu:preferences-reset', syncChristmasTheme);
     document.addEventListener('blu:button-copied', event => {
       tree.onButtonCopied();
+      chocolate.onButtonCopied();
       thawCopiedButton(event?.detail?.id);
       silentNight.onButtonCopied();
     });

@@ -99,8 +99,16 @@ function setup({ now = start - 1000, hostname = 'blu.rwz.app', search = '',
   const makeCup = () => {
     const states = new Set();
     const handlers = new Map();
+    const puffs = Array.from({ length: 5 }, () => {
+      const classes = new Set();
+      return { classList: {
+        add: name => classes.add(name), remove: name => classes.delete(name),
+        contains: name => classes.has(name)
+      } };
+    });
     return {
-      id: '', className: '', innerHTML: '', style: { bottom: '' },
+      id: '', className: '', innerHTML: '', style: { bottom: '' }, puffs,
+      querySelectorAll: selector => selector === '.christmas-cup-puff' ? puffs : [],
       getBoundingClientRect() {
         const bottom = Number.parseInt(this.style.bottom, 10) || 16;
         return { left: states.has('opposite-side') ? 22 : 1108,
@@ -578,6 +586,31 @@ test('xícara do estilo Chocolate fica visível e só solta vapor após cinco mi
   assert.equal(cup.classList.contains('is-steaming'), true);
   state.context.window.setChristmasPalette('winter');
   assert.equal(state.cup(), null);
+});
+
+test('cada cópia solta uma nuvem curta, com até cinco simultâneas no Chocolate', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'chocolate' });
+  const cup = state.cup();
+  for (let index = 0; index < 7; index++) state.emit('document:blu:button-copied');
+  assert.equal(cup.puffs.filter(puff => puff.classList.contains('is-puffing')).length, 5);
+  assert.equal([...state.timers.values()].filter(timer => timer.ms === 1000).length, 5);
+  state.runTimer(1000);
+  state.emit('document:blu:button-copied');
+  assert.equal(cup.puffs.filter(puff => puff.classList.contains('is-puffing')).length, 5);
+  state.context.window.setChristmasPalette('winter');
+  assert.equal([...state.timers.values()].filter(timer => timer.ms === 1000).length, 0);
+});
+
+test('cópias não acrescentam nuvens quando a xícara já solta vapor contínuo', () => {
+  const state = setup({ now: start, saved: 'on', palette: 'chocolate' });
+  state.emit('document:blu:button-copied');
+  assert.equal(state.cup().puffs[0].classList.contains('is-puffing'), true);
+  state.runTimer(5 * 60 * 1000);
+  const cup = state.cup();
+  assert.equal(cup.classList.contains('is-steaming'), true);
+  assert.equal(cup.puffs[0].classList.contains('is-puffing'), false);
+  state.emit('document:blu:button-copied');
+  assert.equal(cup.puffs.some(puff => puff.classList.contains('is-puffing')), false);
 });
 
 test('steam=true mostra vapor imediatamente só no Chocolate local e depois segue o tempo normal', () => {

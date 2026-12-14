@@ -500,6 +500,20 @@ body.christmas-theme.christmas-winter-cursor:not(.christmas-winter-cursor-blink-
   stroke-linecap: round;
   opacity: 0;
 }
+.christmas-cup-puff {
+  fill: none;
+  stroke: #f0d4b9;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.christmas-cup-puff.is-puffing {
+  animation: christmas-copy-puff 1s ease-out both;
+}
+@keyframes christmas-copy-puff {
+  20% { opacity: .85; }
+  100% { opacity: 0; transform: translateY(-12px); }
+}
 .christmas-chocolate-cup.is-steaming .christmas-cup-steam {
   opacity: .7;
   animation: christmas-steam 3s ease-in-out infinite;
@@ -687,6 +701,7 @@ body.christmas-theme.christmas-snowing.christmas-blizzarding:not(.vice-city-them
   .christmas-tree-light, .christmas-tree-star { transition: none; }
   .christmas-tree-decoration.is-blinking .christmas-tree-light.is-lit { animation: none; }
   .christmas-cup-steam { animation: none; }
+  .christmas-cup-puff.is-puffing { animation: none; opacity: .7; }
   .christmas-stars { display: none; }
   .christmas-shooting-star { display: none; }
   .btn-wrap.winter-thaw .copy-btn::after { animation: none !important; opacity: 0; }
