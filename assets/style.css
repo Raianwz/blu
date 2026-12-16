@@ -789,7 +789,10 @@ body.button-visual-new .copy-btn:not(.copied) .online-button-icon { display: inl
 
 .json-modal > .modal-footer { flex-shrink: 0; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 .json-modal > .modal-footer .mbtn { border: 1px solid var(--border); background: var(--surface2); color: var(--text); }
-.json-modal > .modal-footer .mbtn:hover { border-color: var(--accent1); color: var(--accent1); background: rgba(102, 126, 234, .08); }
+.json-modal > .modal-footer .mbtn:hover,
+.json-modal > .modal-footer .mbtn:focus-visible,
+.about-extras-modal .mbtn.secondary:hover,
+.about-extras-modal .mbtn.secondary:focus-visible { border-color: var(--accent1); color: var(--accent1); background: rgba(102, 126, 234, .08); }
 .context-menu { position: fixed; z-index: 2300; display: flex; flex-direction: column; min-width: 210px; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 14px 36px var(--shadow); }
 .context-menu[hidden] { display: none; }
 .context-menu-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
@@ -1051,9 +1054,19 @@ body.edit-mode .btn-del {
 .about-extras-link { padding: 0; border: 0; background: none; color: var(--accent1); cursor: pointer; font: inherit; text-decoration: underline; }
 .about-extras-modal { max-width: 420px; max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; }
 .about-extras-modal p { margin: 0 0 12px; color: var(--text2); font-size: 12px; }
+.about-extras-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.about-extras-modal .mbtn.secondary { border: 1px solid var(--border); background: var(--surface2); }
 .about-extras-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
 .about-extras-list li { padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface2); font-size: 12px; }
 .about-extras-list li:last-child { border-bottom: 0; }
+.about-extras-list label { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+.about-extras-list input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.about-extras-switch { position: relative; flex: 0 0 50px; width: 50px; height: 26px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); transition: background .2s; }
+.about-extras-switch::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text2); transition: transform .2s, background .2s; }
+.about-extras-list input:checked + .about-extras-switch { border-color: var(--accent1); background: var(--accent1); }
+.about-extras-list input:checked + .about-extras-switch::before { transform: translateX(24px); background: #fff; }
+.about-extras-list input:focus-visible + .about-extras-switch { outline: 2px solid var(--accent1); outline-offset: 3px; }
+.about-extras-modal .about-extras-note { margin-top: 12px; }
 
 #appVersion.unsaved {
   opacity: 1;
@@ -1624,6 +1637,7 @@ kbd {
 .json-diagnostic-issues,
 .json-view-text,
 .button-view-text,
+.about-extras-modal,
 #tagListWrap,
 .shortcuts-scroll,
 .form-group textarea {
@@ -1636,6 +1650,7 @@ kbd {
 .json-diagnostic-issues::-webkit-scrollbar,
 .json-view-text::-webkit-scrollbar,
 .button-view-text::-webkit-scrollbar,
+.about-extras-modal::-webkit-scrollbar,
 #tagListWrap::-webkit-scrollbar,
 .shortcuts-scroll::-webkit-scrollbar,
 .form-group textarea::-webkit-scrollbar {
@@ -1648,6 +1663,7 @@ kbd {
 .json-diagnostic-issues::-webkit-scrollbar-track,
 .json-view-text::-webkit-scrollbar-track,
 .button-view-text::-webkit-scrollbar-track,
+.about-extras-modal::-webkit-scrollbar-track,
 #tagListWrap::-webkit-scrollbar-track,
 .shortcuts-scroll::-webkit-scrollbar-track,
 .form-group textarea::-webkit-scrollbar-track {
@@ -1661,6 +1677,7 @@ kbd {
 .json-diagnostic-issues::-webkit-scrollbar-thumb,
 .json-view-text::-webkit-scrollbar-thumb,
 .button-view-text::-webkit-scrollbar-thumb,
+.about-extras-modal::-webkit-scrollbar-thumb,
 #tagListWrap::-webkit-scrollbar-thumb,
 .shortcuts-scroll::-webkit-scrollbar-thumb,
 .form-group textarea::-webkit-scrollbar-thumb {
@@ -1676,6 +1693,7 @@ kbd {
 .json-diagnostic-issues::-webkit-scrollbar-thumb:hover,
 .json-view-text::-webkit-scrollbar-thumb:hover,
 .button-view-text::-webkit-scrollbar-thumb:hover,
+.about-extras-modal::-webkit-scrollbar-thumb:hover,
 #tagListWrap::-webkit-scrollbar-thumb:hover,
 .shortcuts-scroll::-webkit-scrollbar-thumb:hover,
 .form-group textarea::-webkit-scrollbar-thumb:hover {
@@ -1687,6 +1705,7 @@ kbd {
 .json-diagnostic-issues::-webkit-scrollbar-corner,
 .json-view-text::-webkit-scrollbar-corner,
 .button-view-text::-webkit-scrollbar-corner,
+.about-extras-modal::-webkit-scrollbar-corner,
 #tagListWrap::-webkit-scrollbar-corner,
 .shortcuts-scroll::-webkit-scrollbar-corner,
 .form-group textarea::-webkit-scrollbar-corner {

@@ -315,10 +315,12 @@
 
   <div class="modal-bg" id="aboutExtrasModal">
     <div class="modal about-extras-modal">
-      <h2>Extras carregados</h2>
-      <p>Recursos disponíveis nesta sessão:</p>
+      <h2>Gerenciar extras</h2>
+      <p>Escolha os recursos desta edição. As mudanças entram em vigor ao aplicar.</p>
+      <div class="about-extras-actions"><button type="button" class="mbtn secondary" onclick="selectAllExtras(true)">Ativar todos</button><button type="button" class="mbtn secondary" onclick="selectAllExtras(false)">Desativar todos</button></div>
       <ul id="aboutExtrasList" class="about-extras-list"></ul>
-      <div class="modal-footer"><button class="mbtn primary" type="button" onclick="closeModal('aboutExtrasModal')">Fechar</button></div>
+      <p class="about-extras-note">Ícones das seções dependem de Ícones dos botões e Visual Novo/Clássico.</p>
+      <div class="modal-footer"><button class="mbtn secondary" type="button" onclick="closeModal('aboutExtrasModal')">Cancelar</button><button class="mbtn primary" type="button" onclick="applyExtrasSelection()">Aplicar</button></div>
     </div>
   </div>
 

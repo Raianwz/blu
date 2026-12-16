@@ -68,6 +68,7 @@ const ICONS = {
   arrow_up: `<path d="m18 15-6-6-6 6" />`,
   arrow_down: `<path d="m6 9 6 6 6-6" />`,
   sliders_horizontal: `<path d="M3 6h7" /><path d="M14 6h7" /><circle cx="12" cy="6" r="2" /><path d="M3 12h3" /><path d="M10 12h11" /><circle cx="8" cy="12" r="2" /><path d="M3 18h11" /><path d="M18 18h3" /><circle cx="16" cy="18" r="2" />`,
+  puzzle: `<path d="M9 3H5a2 2 0 0 0-2 2v4h1a2 2 0 1 1 0 4H3v6a2 2 0 0 0 2 2h4v-1a2 2 0 1 1 4 0v1h6a2 2 0 0 0 2-2v-4h-1a2 2 0 1 1 0-4h1V5a2 2 0 0 0-2-2h-4v1a2 2 0 1 1-4 0V3H9Z" />`,
   chart_pie: `<path d="M21.21 15.89A10 10 0 1 1 8 2.83" /><path d="M22 12A10 10 0 0 0 12 2v10z" />`,
   palette: `<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />`,
   wrench: `<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" />`,
@@ -209,7 +210,7 @@ const SETTINGS_STORAGE_KEY = 'blu:offline:settings';
 const MIGRATION_STORAGE_KEY = 'blu:offline:migrated';
 const LEGACY_STORAGE_KEY = 'blu:data';
 const LEGACY_SETTINGS_STORAGE_KEY = 'blu:settings';
-const VERSION = '1.7.0 LTS';
+const VERSION = '1.8.0 LTS';
 const BASE_TITLE = 'Blû';
 let preservedState = null;
 
@@ -745,7 +746,7 @@ async function loadButtonVisual() {
 }
 
 async function loadSectionIcons() {
-  if (!onlineIconsReady || !buttonVisual || sectionIcons || sectionIconsLoading) return;
+  if (!extraEnabled('section-icons') || !onlineIconsReady || !buttonVisual || sectionIcons || sectionIconsLoading) return;
   sectionIconsLoading = true;
   try {
     sectionIcons = await window.BluExtras.loadExtra('section-icons', {
@@ -800,14 +801,27 @@ async function loadCustomExportExtra() {
 }
 
 let extrasLoaderLoading = false;
+const EXTRA_OPTIONS = [
+  { id: 'icons', label: 'Ícones dos botões' },
+  { id: 'button-colors', label: 'Cores dos botões' },
+  { id: 'button-visual', label: 'Visual Novo/Clássico' },
+  { id: 'section-icons', label: 'Ícones das seções' },
+  { id: 'search-history', label: 'Histórico de pesquisas' },
+  { id: 'custom-export', label: 'Exportação personalizada' }
+];
+
+function extraEnabled(id) {
+  return getSetting('extrasEnabled', {})?.[id] !== false;
+}
 
 function loadExtras() {
+  if (!EXTRA_OPTIONS.some(extra => extraEnabled(extra.id))) return;
   if (window.BluExtras?.loadExtra) {
-    loadOnlineIcons();
-    loadButtonColors();
-    loadButtonVisual();
-    loadSearchHistoryExtra();
-    loadCustomExportExtra();
+    if (extraEnabled('icons')) loadOnlineIcons();
+    if (extraEnabled('button-colors')) loadButtonColors();
+    if (extraEnabled('button-visual')) loadButtonVisual();
+    if (extraEnabled('search-history')) loadSearchHistoryExtra();
+    if (extraEnabled('custom-export')) loadCustomExportExtra();
     return;
   }
   if (extrasLoaderLoading) return;
@@ -3203,6 +3217,7 @@ async function resetPreferences() {
   applyEditAnimationPreference();
   buttonVisual?.apply();
   searchHistoryExtra?.refresh();
+  loadExtras();
   updateSearchGuidance();
   advancedOptionsVisible = false;
   applyAdvancedOptionsPreference();
@@ -3238,12 +3253,6 @@ function updateAboutExtras() {
       ? original.replace('com funcionamento totalmente local.', 'com seus dados armazenados localmente.')
       : original;
   }
-  const list = document.getElementById('aboutExtrasList');
-  list.replaceChildren(...(active.length ? active : ['Nenhum extra disponível nesta sessão.']).map(name => {
-    const item = document.createElement('li');
-    item.textContent = name;
-    return item;
-  }));
   if (!active.length) {
     row?.remove();
     return;
@@ -3270,8 +3279,40 @@ function updateAboutExtras() {
 
 function openAboutExtrasModal() {
   updateAboutExtras();
+  const list = document.getElementById('aboutExtrasList');
+  list.replaceChildren(...EXTRA_OPTIONS.map(extra => {
+    const item = document.createElement('li');
+    const label = document.createElement('label');
+    const name = document.createElement('span');
+    const input = document.createElement('input');
+    const switchTrack = document.createElement('span');
+    name.textContent = extra.label;
+    input.type = 'checkbox';
+    input.setAttribute('role', 'switch');
+    input.value = extra.id;
+    input.checked = extraEnabled(extra.id);
+    switchTrack.className = 'about-extras-switch';
+    switchTrack.setAttribute('aria-hidden', 'true');
+    label.append(name, input, switchTrack);
+    item.appendChild(label);
+    return item;
+  }));
   closeModal('aboutModal');
+  document.getElementById('menuOverlay')?.classList.remove('open');
   openModal('aboutExtrasModal');
+}
+
+function selectAllExtras(enabled) {
+  document.querySelectorAll('#aboutExtrasList input[type="checkbox"]')
+    .forEach(input => { input.checked = enabled; });
+}
+
+function applyExtrasSelection() {
+  const selected = {};
+  document.querySelectorAll('#aboutExtrasList input[type="checkbox"]')
+    .forEach(input => { selected[input.value] = input.checked; });
+  setSetting('extrasEnabled', selected);
+  location.reload();
 }
 
 function openAboutModal() {
@@ -3366,6 +3407,11 @@ function upgradeSprinklrMenu() {
   dataSeparator.className = 'menu-sep';
   const settingsSeparator = document.createElement('div');
   settingsSeparator.className = 'menu-sep';
+  const extrasButton = document.createElement('button');
+  extrasButton.type = 'button';
+  extrasButton.className = 'menu-btn';
+  extrasButton.innerHTML = `${iconSvg('puzzle')}<span class="menu-btn-label">Gerenciar Extras</span>`;
+  extrasButton.onclick = openAboutExtrasModal;
   const aboutButton = findByOnclick('openAboutModal()');
   const advancedButton = document.createElement('button');
   advancedButton.type = 'button';
@@ -3393,6 +3439,7 @@ function upgradeSprinklrMenu() {
       findByOnclick("openModal('shortcutsModal')"),
       document.getElementById('textPreviewBtn'),
       document.getElementById('editAnimationBtn'),
+      extrasButton,
       advancedButton,
       advancedContent,
       settingsSeparator,
