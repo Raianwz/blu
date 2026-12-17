@@ -18,6 +18,10 @@ Depois abra [localhost:5500](http://localhost:5500). O núcleo funciona sem inte
 
 Com conexão, o Blû tenta carregar pelo jsDelivr recursos opcionais: ícones, cores, visuais Clássico/Novo, ícones de seções, histórico de pesquisas e exportação personalizada. Se algum Extra falhar, as funções básicas continuam disponíveis.
 
+Em **Configurações → Gerenciar Extras**, escolha os recursos e clique em **Aplicar**. O Blû recarrega a página e mantém a seleção neste navegador.
+
+Todos os extras vêm habilitados por padrão, incluindo **Temas sazonais**. Para usar o Natal, abra **Configurações → Tema de Natal** e escolha o estilo Clássico, Noite Feliz, Inverno, Chocolate ou Árvore de Natal. A ativação é manual em qualquer época do ano.
+
 Para testar os Extras desta cópia local, use `?extras=local` no endereço, por exemplo `http://localhost:5500/?extras=local`.
 
 ## Seus dados

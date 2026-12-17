@@ -39,6 +39,11 @@
   const loadScript = file => loadAsset(file, 'script');
   const loadStyle = file => loadAsset(file, 'style');
   const extraPaths = Object.freeze({
+    themes: {
+      script: 'js/extra/themes/christmas/christmas.js',
+      style: 'assets/extra/themes/christmas/christmas.css',
+      dependencies: ['tree', 'silent-night', 'chocolate'].map(name => 'js/extra/themes/christmas/christmas-' + name + '.js')
+    },
     icons: { script: 'js/extra/icons.js', style: 'assets/extra/icons.css' },
     'button-colors': { script: 'js/extra/button-colors.js', style: 'assets/extra/button-colors.css' },
     'button-visual': { script: 'js/extra/button-visual.js', style: 'assets/extra/button-visual.css' },
@@ -55,7 +60,8 @@
   async function loadExtra(name, context) {
     const extra = extraPaths[name];
     if (!extra) throw new Error(`Extra desconhecido: ${name}`);
-    await Promise.all([loadScript(extra.script), ...(extra.style ? [loadStyle(extra.style)] : [])]);
+    await Promise.all([loadScript(extra.script), ...(extra.dependencies || []).map(loadScript),
+      ...(extra.style ? [loadStyle(extra.style)] : [])]);
     const module = modules.get(name);
     if (!module) throw new Error(`Extra não registrado: ${name}`);
     return module.load(context);

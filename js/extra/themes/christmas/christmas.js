@@ -1,9 +1,16 @@
-// Seasonal colors begin on November 30; local preview simulates the handoff.
 (() => {
-  const START = Date.parse('2026-11-30T13:00:00-03:00');
   const CHRISTMAS_LOGO = new URL('../../../../assets/extra/themes/christmas/icons/blu-christmas.svg', document.currentScript.src).href;
-  const PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
-    new URLSearchParams(window.location.search).get('christmas-preview') === '1';
+  window.BluExtras.register('themes', {
+    load: context => loadChristmas(context, CHRISTMAS_LOGO)
+  });
+})();
+
+function loadChristmas({ getSetting, setSetting, iconSvg, settingsKey }, CHRISTMAS_LOGO) {
+  const anchor = document.getElementById('themeSettingRow');
+  const favicon = document.querySelector('link[rel~="icon"]');
+  const aboutLogo = document.querySelector('.about-brand img');
+  const originalIcon = favicon?.getAttribute('href');
+  const originalLogo = aboutLogo?.getAttribute('src');
   const BLIZZARD_PREVIEW = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
     new URLSearchParams(window.location.search).get('nevasca') === 'true';
   const NEXT_SNOW_DELAY = 2 * 60 * 1000;
@@ -24,7 +31,6 @@
   const tree = createChristmasTree(updateDecorationPosition);
   const silentNight = createChristmasSilentNight();
   const chocolate = createChristmasChocolate(updateDecorationPosition, updateCupBlizzardPocket, clearBlizzardWithSteam);
-  let startTimer = null;
   let snowTimer = null;
   let snowStopTimer = null;
   let firstSnowTimer = null;
@@ -468,27 +474,21 @@
   }
 
   function syncBranding(enabled) {
-    const favicon = document.getElementById('bluFavicon');
-    const aboutLogo = document.getElementById('aboutBluLogo');
     if (enabled) {
       if (favicon?.getAttribute('href') !== CHRISTMAS_LOGO) favicon?.setAttribute('href', CHRISTMAS_LOGO);
       if (aboutLogo?.getAttribute('src') !== CHRISTMAS_LOGO) aboutLogo?.setAttribute('src', CHRISTMAS_LOGO);
     } else {
-      if (favicon?.getAttribute('href') === CHRISTMAS_LOGO) favicon.setAttribute('href', './assets/blu.svg');
-      if (aboutLogo?.getAttribute('src') === CHRISTMAS_LOGO) aboutLogo.setAttribute('src', './assets/blu.svg');
+      if (favicon?.getAttribute('href') === CHRISTMAS_LOGO) favicon.setAttribute('href', originalIcon);
+      if (aboutLogo?.getAttribute('src') === CHRISTMAS_LOGO) aboutLogo.setAttribute('src', originalLogo);
     }
   }
 
   function syncChristmasTheme() {
-    clearTimeout(startTimer);
-    const now = Date.now();
-    const available = PREVIEW || now >= START;
-    const enabled = available && getSetting('christmas', 'off') === 'on';
+    const enabled = getSetting('christmas', 'off') === 'on';
     const savedPalette = getSetting('christmasPalette', 'classic');
     const palette = PALETTES.includes(savedPalette) ? savedPalette : 'classic';
     const button = document.getElementById('christmasThemeBtn');
     if (button) {
-      button.hidden = !available;
       button.setAttribute('aria-pressed', String(enabled));
       button.querySelector('.menu-btn-label').textContent =
         `Tema de Natal: ${enabled ? 'ON' : 'OFF'}`;
@@ -507,19 +507,15 @@
     syncSnow();
     syncWinterFrost();
     syncWinterCursor();
-    window.updateWhatsNewButtonUI?.();
-    if (!PREVIEW && now < START) startTimer = setTimeout(syncChristmasTheme, START - now);
   }
 
   function toggleChristmasTheme() {
-    if (!PREVIEW && Date.now() < START) return;
     setSetting('christmas', getSetting('christmas', 'off') === 'on' ? 'off' : 'on');
     syncChristmasTheme();
   }
 
   function setChristmasPalette(value) {
     if (!PALETTES.includes(value)) return;
-    if (!PREVIEW && Date.now() < START) return;
     if (getSetting('christmas', 'off') !== 'on') return;
     setSetting('christmasPalette', value);
     syncChristmasTheme();
@@ -528,7 +524,7 @@
   function initChristmasTheme() {
     window.addEventListener('pageshow', syncChristmasTheme);
     window.addEventListener('storage', event => {
-      if (event.key === 'blu:settings' || event.key === null) syncChristmasTheme();
+      if (event.key === settingsKey || event.key === null) syncChristmasTheme();
     });
     document.addEventListener('visibilitychange', syncChristmasTheme);
     document.addEventListener('blu:preferences-reset', syncChristmasTheme);
@@ -570,7 +566,23 @@
     syncChristmasTheme();
   }
 
-  window.initChristmasTheme = initChristmasTheme;
-  window.toggleChristmasTheme = toggleChristmasTheme;
-  window.setChristmasPalette = setChristmasPalette;
-})();
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = 'christmasThemeBtn';
+  button.className = 'menu-btn';
+  button.innerHTML = '<span aria-hidden="true">❄</span><span class="menu-btn-label"></span>';
+  button.onclick = toggleChristmasTheme;
+  const row = document.createElement('label');
+  row.id = 'christmasPaletteRow';
+  row.className = 'menu-setting-row christmas-palette-row';
+  row.innerHTML = iconSvg('palette') + '<span class="menu-btn-label">Estilo</span>';
+  const select = document.createElement('select');
+  select.id = 'christmasPaletteSelect';
+  const labels = ['Clássico', 'Noite Feliz', 'Inverno', 'Chocolate', 'Árvore de Natal'];
+  PALETTES.forEach((value, index) => select.add(new Option(labels[index], value)));
+  select.onchange = () => setChristmasPalette(select.value);
+  row.append(select);
+  anchor.after(button, row);
+  initChristmasTheme();
+  return { sync: syncChristmasTheme };
+}

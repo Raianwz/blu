@@ -800,6 +800,24 @@ async function loadCustomExportExtra() {
   }
 }
 
+let themesExtra = null;
+let themesLoading = false;
+
+async function loadThemes() {
+  if (themesExtra || themesLoading) return;
+  themesLoading = true;
+  try {
+    themesExtra = await window.BluExtras.loadExtra('themes', {
+      getSetting, setSetting, iconSvg, settingsKey: SETTINGS_STORAGE_KEY
+    });
+    updateAboutExtras();
+  } catch (error) {
+    console.warn('Temas sazonais indisponíveis', error);
+  } finally {
+    themesLoading = false;
+  }
+}
+
 let extrasLoaderLoading = false;
 const EXTRA_OPTIONS = [
   { id: 'icons', label: 'Ícones dos botões' },
@@ -807,7 +825,8 @@ const EXTRA_OPTIONS = [
   { id: 'button-visual', label: 'Visual Novo/Clássico' },
   { id: 'section-icons', label: 'Ícones das seções' },
   { id: 'search-history', label: 'Histórico de pesquisas' },
-  { id: 'custom-export', label: 'Exportação personalizada' }
+  { id: 'custom-export', label: 'Exportação personalizada' },
+  { id: 'themes', label: 'Temas sazonais' }
 ];
 
 function extraEnabled(id) {
@@ -822,6 +841,7 @@ function loadExtras() {
     if (extraEnabled('button-visual')) loadButtonVisual();
     if (extraEnabled('search-history')) loadSearchHistoryExtra();
     if (extraEnabled('custom-export')) loadCustomExportExtra();
+    if (extraEnabled('themes')) loadThemes();
     return;
   }
   if (extrasLoaderLoading) return;
@@ -1107,6 +1127,9 @@ async function doCopy(text, btn) {
     btn.appendChild(feedback);
     btn.classList.add('copied');
     notify('Copiado!');
+    document.dispatchEvent(new CustomEvent('blu:button-copied', {
+      detail: { id: btn.closest('.btn-wrap')?.dataset.id }
+    }));
 
     setTimeout(() => {
       feedback.remove();
@@ -3217,6 +3240,7 @@ async function resetPreferences() {
   applyEditAnimationPreference();
   buttonVisual?.apply();
   searchHistoryExtra?.refresh();
+  themesExtra?.sync();
   loadExtras();
   updateSearchGuidance();
   advancedOptionsVisible = false;
@@ -3232,7 +3256,8 @@ function getActiveExtras() {
     onlineIconsReady && 'Ícones dos botões',
     onlineIconsReady && sectionIcons?.isAvailable() && 'Ícones das seções',
     searchHistoryExtra && 'Histórico de pesquisas',
-    customExportExtra && 'Exportação personalizada'
+    customExportExtra && 'Exportação personalizada',
+    themesExtra && 'Temas sazonais'
   ].filter(Boolean);
 }
 
