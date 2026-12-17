@@ -800,6 +800,24 @@ async function loadCustomExportExtra() {
   }
 }
 
+let extrasNews = null;
+let newsLoading = false;
+
+async function loadExtrasNews() {
+  if (extrasNews || newsLoading) return;
+  newsLoading = true;
+  try {
+    extrasNews = await window.BluExtras.loadExtra('whats-new', {
+      getSetting, setSetting, settingsKey: SETTINGS_STORAGE_KEY, openAboutExtrasModal
+    });
+    updateAboutExtras();
+  } catch (error) {
+    console.warn('Novidades dos Extras indisponíveis', error);
+  } finally {
+    newsLoading = false;
+  }
+}
+
 let themesExtra = null;
 let themesLoading = false;
 
@@ -826,7 +844,8 @@ const EXTRA_OPTIONS = [
   { id: 'section-icons', label: 'Ícones das seções' },
   { id: 'search-history', label: 'Histórico de pesquisas' },
   { id: 'custom-export', label: 'Exportação personalizada' },
-  { id: 'themes', label: 'Temas sazonais' }
+  { id: 'themes', label: 'Temas sazonais' },
+  { id: 'whats-new', label: 'Novidades dos Extras' }
 ];
 
 function extraEnabled(id) {
@@ -842,6 +861,7 @@ function loadExtras() {
     if (extraEnabled('search-history')) loadSearchHistoryExtra();
     if (extraEnabled('custom-export')) loadCustomExportExtra();
     if (extraEnabled('themes')) loadThemes();
+    if (extraEnabled('whats-new')) loadExtrasNews();
     return;
   }
   if (extrasLoaderLoading) return;
@@ -3241,6 +3261,7 @@ async function resetPreferences() {
   buttonVisual?.apply();
   searchHistoryExtra?.refresh();
   themesExtra?.sync();
+  extrasNews?.refresh();
   loadExtras();
   updateSearchGuidance();
   advancedOptionsVisible = false;
@@ -3257,7 +3278,8 @@ function getActiveExtras() {
     onlineIconsReady && sectionIcons?.isAvailable() && 'Ícones das seções',
     searchHistoryExtra && 'Histórico de pesquisas',
     customExportExtra && 'Exportação personalizada',
-    themesExtra && 'Temas sazonais'
+    themesExtra && 'Temas sazonais',
+    extrasNews && 'Novidades dos Extras'
   ].filter(Boolean);
 }
 

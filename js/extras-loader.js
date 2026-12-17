@@ -39,6 +39,7 @@
   const loadScript = file => loadAsset(file, 'script');
   const loadStyle = file => loadAsset(file, 'style');
   const extraPaths = Object.freeze({
+    'whats-new': { script: 'js/extra/whats-new.js', style: 'assets/extra/whats-new.css' },
     themes: {
       script: 'js/extra/themes/christmas/christmas.js',
       style: 'assets/extra/themes/christmas/christmas.css',

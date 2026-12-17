@@ -22,6 +22,8 @@ Em **Configurações → Gerenciar Extras**, escolha os recursos e clique em **A
 
 Todos os extras vêm habilitados por padrão, incluindo **Temas sazonais**. Para usar o Natal, abra **Configurações → Tema de Natal** e escolha o estilo Clássico, Noite Feliz, Inverno, Chocolate ou Árvore de Natal. A ativação é manual em qualquer época do ano.
 
+O sino de **Novidades dos Extras** fica ao lado do menu. Uma bolinha indica avisos novos. Abrir o painel marca os avisos como lidos neste navegador. Para publicar uma novidade, adicione uma entrada com identificador único no início da lista em `js/extra/whats-new.js`.
+
 Para testar os Extras desta cópia local, use `?extras=local` no endereço, por exemplo `http://localhost:5500/?extras=local`.
 
 ## Seus dados
