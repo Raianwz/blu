@@ -68,7 +68,7 @@ const ICONS = {
   arrow_up: `<path d="m18 15-6-6-6 6" />`,
   arrow_down: `<path d="m6 9 6 6 6-6" />`,
   sliders_horizontal: `<path d="M3 6h7" /><path d="M14 6h7" /><circle cx="12" cy="6" r="2" /><path d="M3 12h3" /><path d="M10 12h11" /><circle cx="8" cy="12" r="2" /><path d="M3 18h11" /><path d="M18 18h3" /><circle cx="16" cy="18" r="2" />`,
-  puzzle: `<path d="M9 3H5a2 2 0 0 0-2 2v4h1a2 2 0 1 1 0 4H3v6a2 2 0 0 0 2 2h4v-1a2 2 0 1 1 4 0v1h6a2 2 0 0 0 2-2v-4h-1a2 2 0 1 1 0-4h1V5a2 2 0 0 0-2-2h-4v1a2 2 0 1 1-4 0V3H9Z" />`,
+  puzzle: `<path fill="currentColor" stroke="none" d="M4 6.5Q4 4 6.5 4H9v-.3C9 2 10.3 1 12 1s3 1 3 2.7V4h2.5Q20 4 20 6.5V9h.3C22 9 23 10.3 23 12s-1 3-2.7 3H20v2.5q0 2.5-2.5 2.5H15v-.3C15 18 13.7 17 12 17s-3 1-3 2.7v.3H6.5Q4 20 4 17.5Z" />`,
   chart_pie: `<path d="M21.21 15.89A10 10 0 1 1 8 2.83" /><path d="M22 12A10 10 0 0 0 12 2v10z" />`,
   palette: `<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />`,
   wrench: `<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" />`,
