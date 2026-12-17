@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Blû de Natal</title>
+  <defs>
+    <linearGradient id="pine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#236347"/>
+      <stop offset=".56" stop-color="#174b36"/>
+      <stop offset="1" stop-color="#102f28"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1d598"/>
+      <stop offset="1" stop-color="#a77930"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#edf3f7"/>
+      <stop offset="1" stop-color="#aebfce"/>
+    </linearGradient>
+    <clipPath id="b-cutouts">
+      <path d="m159 106h230v322h-230zm154.1 62.1c0-19.08-16.45-34.5-36.8-34.5-20.35 0-36.8 15.42-36.8 34.5 0 19.08 16.45 34.5 36.8 34.5 20.35 0 36.8-15.42 36.8-34.5zm20.7 156.4c0-26.71-21.59-48.3-48.3-48.3-26.71 0-48.3 21.59-48.3 48.3 0 26.71 21.59 48.3 48.3 48.3 26.71 0 48.3-21.59 48.3-48.3z"/>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#pine)"/>
+  <rect x="7" y="7" width="498" height="498" rx="113" fill="none" stroke="url(#gold)" stroke-width="12"/>
+  <g transform="translate(0 30)" fill="url(#silver)" clip-path="url(#b-cutouts)">
+    <path d="m175.1 106h18.4c8.89 0 16.1 7.21 16.1 16.1v266.8c0 8.89-7.21 16.1-16.1 16.1h-18.4c-8.89 0-16.1-7.21-16.1-16.1v-266.8c0-8.89 7.21-16.1 16.1-16.1z"/>
+    <path d="m202.7 106h82.8c21.59 0 39.1 17.51 39.1 39.1v57.5c0 21.59-17.51 39.1-39.1 39.1h-82.8c-21.59 0-39.1-17.51-39.1-39.1v-57.5c0-21.59 17.51-39.1 39.1-39.1z"/>
+    <path d="m205 239.4h105.8c22.86 0 41.4 18.54 41.4 41.4v82.8c0 22.86-18.54 41.4-41.4 41.4h-105.8c-22.86 0-41.4-18.54-41.4-41.4v-82.8c0-22.86 18.54-41.4 41.4-41.4z"/>
+  </g>
+  <path d="M137 151C157 85 205 58 255 58c50 0 90 30 106 84 15-3 27 7 29 21-2 11-12 17-25 15-10-24-22-39-38-45C265 149 198 157 137 151z" fill="#b32d45"/>
+  <path d="M161 118c25-37 58-53 96-53 32 0 59 13 78 37-54-16-113-13-174 16z" fill="#d94452" opacity=".75"/>
+  <path d="M130 142c45-20 111-22 176-1 15 5 24 13 23 24-1 12-13 17-26 13-55-19-103-18-151-2-13 4-26-3-30-14-3-9 0-17 8-20z" fill="#fffaf1"/>
+  <circle cx="382" cy="165" r="23" fill="#fffaf1"/>
+</svg>
